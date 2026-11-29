@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE } from '../lib/site.ts';
+
+const title = `Toolify Alternative for Independent AI Tools | ${SITE.name}`;
+const description = `Browse independent AI products on ${SITE.name}, a free Toolify.ai alternative. See what a listing tells you and how to submit your own tool for human review.`;
+const faqs = [
+  {
+    q: 'What does a free listing cover?',
+    a: `${SITE.name} charges nothing to submit, review or list a product. You can list a product that charges its users. You do not need to link back, and displaying the optional badge has no effect on review.`,
+  },
+  {
+    q: 'Can I reserve a date for my launch?',
+    a: `Ordinary submissions have no guaranteed approval or publication date. At most ${SITE.perRoundCap} ordinary entries go live per review round and ${SITE.dailyLaunchCap} per day. There is no paid placement or priority review fee.`,
+  },
+  {
+    q: 'What if my pricing or product changes after publication?',
+    a: `Email ${SITE.email} with your listing and a source link showing the change. Listings can be corrected or removed.`,
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }]}
+>
+  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Toolify alternative' }]} />
+  <div class="page-head">
+    <h1>A Toolify alternative for independent AI tools</h1>
+    <p class="lede">
+      {SITE.name} is a free directory for people building and using independent AI products.
+      If you want a smaller collection to explore, you can browse approved projects without an account.
+      If you make a tool, you can submit it for human review.
+    </p>
+  </div>
+
+  <p class="hero-cta">
+    <a class="btn btn-primary" href="/new">Browse recent listings</a>
+    <a class="btn btn-ghost" href="/submit-ai-tool">How to list your tool</a>
+  </p>
+
+  <article class="prose">
+    <h2>When to use Toolify’s catalog</h2>
+    <p>
+      If you want an overview of a field or want to explore AI sites by monthly visits, start with Toolify.
+      On November 29, 2026, the <a href="https://www.toolify.ai/">Toolify homepage</a> described a catalog of
+      31,544 AIs in 459 categories by its own count. It said ChatGPT updated its AI tools list and GPTs store daily.
+    </p>
+    <p>
+      If you want a Toolify.ai alternative where you can read about an individual builder’s work,
+      start with the <a href="/indie-ai-tools-directory">indie AI tools directory</a>. An editor checks what each
+      project found through research can do before we write its listing from scratch.
+      The <a href="/about">editorial policy</a> explains how projects get selected.
+    </p>
+
+    <h2>What can you learn from one listing?</h2>
+    <p>
+      Suppose you have a spreadsheet of image briefs and need to price a batch before running it.
+      The <a href="/tool/imgbulk">ImgBulk listing</a> tells you that you can import CSV or Excel rows,
+      see a credit estimate before generation and retry an individual task.
+      Follow the official site link to check what your batch would cost at the resolution you need.
+    </p>
+    <p>
+      For a short reading list, <a href="/blog/launch-weekly">Launch Weekly</a> picks from newly listed projects.
+      For the <a href="/blog/launch-weekly-2026-11-28">November 23–28 issue</a>, the editors took three example
+      prompts into ImgBulk’s review screen and stopped before generating any images.
+    </p>
+
+    <h2>What does a founder get by submitting?</h2>
+    <p>
+      On November 29, 2026, <a href="https://www.toolify.ai/submit">Toolify’s submission form</a> showed a
+      $99 total. It advertised placement in its catalog and “Just Launched” within 48 hours with no queue,
+      at least six dofollow links and a permanent listing. Check the form for the current price and terms.
+    </p>
+    <p>
+      For ordinary submissions to {SITE.name}, a reviewer looks at your public product page and a screenshot.
+      Show the step that would help a reader decide whether to try it. For a batch image tool, that might be
+      the cost estimate beside the tasks it covers. If approved, you receive a blessing and a shareable card.
+      Your listing can include a dofollow link to the official site under the <a href="/dofollow-policy">link policy</a>.
+    </p>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Frequently asked questions</h2>
+      {faqs.map(({ q, a }) => (
+        <>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </>
+      ))}
+    </section>
+
+    <p>
+      For other ways to discover products, see the guides to
+      <a href="/theres-an-ai-for-that-alternative-ai-tools">finding tools by task on There’s An AI For That</a>,
+      <a href="/futurepedia-alternative-ai-tools">browsing Futurepedia’s tool categories</a> and
+      <a href="/product-hunt-alternative-ai-tools">planning around a Product Hunt launch day</a>.
+    </p>
+  </article>
+
+  <JsonLd data={{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${SITE.url}/toolify-alternative-ai-tools`,
+    inLanguage: 'en',
+  }} />
+</Base>
