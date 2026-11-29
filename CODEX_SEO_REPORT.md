@@ -1,3 +1,18 @@
+# Toolify alternative guide — November 29, 2026
+
+| Field | Rendered value |
+| --- | --- |
+| Title | Toolify Alternative for Independent AI Tools \| WishMeteor |
+| H1 | A Toolify alternative for independent AI tools |
+| Meta description | Browse independent AI products on WishMeteor, a free Toolify.ai alternative. See what a listing tells you and how to submit your own tool for human review. |
+| Canonical | `https://wishmeteor.net/toolify-alternative-ai-tools` |
+
+- `src/pages/toolify-alternative-ai-tools.astro` adds the guide, matching Open Graph metadata, WebPage data and a FAQPage drawn from the visible answers. It links to the recent listings feed, indie directory, ImgBulk listing, Launch Weekly and its November 23–28 issue. Founders can follow the submission guide, editorial policy and dofollow policy. The TAAFT, Futurepedia and Product Hunt guides cover other discovery routes.
+- `src/pages/indie-ai-tools-directory.astro` links back from its paid-placement section. `src/lib/sitemap.mjs` adds the slashless URL to the list used by both the static and Worker versions of `/sitemap-pages.xml`. The Worker also includes directory and category pagination at request time.
+- `tests/toolify-alternative-ai-tools.test.mjs` checks rendered metadata, visible FAQ parity, links, robots, sitemap and route handling. `tests/sitemap.test.mjs` checks the new URL alongside paginated results. `pnpm test` passed all 109 tests. `pnpm build` generated 33 static pages. Local Miniflare served the built guide with HTTP 200 and redirected the trailing-slash request with HTTP 307. The built pages sitemap contained the canonical URL once.
+- The November 29 rendered Toolify form displayed a **$99 total** and advertised a no-queue listing within 48 hours, dofollow links and permanent placement. The guide reports the displayed price without inferring billing frequency or independently verified results. Direct HTTP requests returned 403. The homepage figures (31,544 AIs and 459 categories) and daily ChatGPT update wording come from the supplied same-day homepage observation. Our second rendered view confirmed browsing by monthly visits but did not reproduce those figures or the update wording. [Toolify homepage](https://www.toolify.ai/) · [Toolify submission form](https://www.toolify.ai/submit)
+- Confirmed ImgBulk’s batch features on its live listing and checked the editorial example against the approved November 23–28 issue. This section of `CODEX_SEO_REPORT.md` records local verification. [ImgBulk listing](https://wishmeteor.net/tool/imgbulk) · [Launch Weekly, November 23–28](https://wishmeteor.net/blog/launch-weekly-2026-11-28)
+
 # There's An AI For That alternative guide — November 27, 2026
 
 PR: https://github.com/lvyinchao/wishmeteor/pull/13 (against `main`; not merged or deployed).
