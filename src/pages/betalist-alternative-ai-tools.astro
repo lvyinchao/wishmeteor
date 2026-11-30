@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE } from '../lib/site.ts';
+
+const title = `A BetaList Alternative for AI Tools | ${SITE.name}`;
+const description = `Compare BetaList’s paid startup features with a free, human-reviewed listing on ${SITE.name}. See which fits your AI tool and what readers learn from a listing.`;
+const faqs = [
+  {
+    q: 'Can I submit to BetaList with just an app store link?',
+    a: 'BetaList requires a website on your own domain. Its FAQ excludes direct app store links and free hosting subdomains.',
+  },
+  {
+    q: 'Do I need to put a WishMeteor badge on my site?',
+    a: `No. ${SITE.name} requires no reciprocal link, and displaying the optional badge has no effect on review. An approved listing can link to your official site under the directory’s dofollow policy.`,
+  },
+  {
+    q: 'Will readers need an account to see my listing?',
+    a: `Anyone can browse approved projects on ${SITE.name} without an account. Readers can also light one star per wish per browser.`,
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }]}
+>
+  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'BetaList alternative' }]} />
+  <div class="page-head">
+    <h1>A BetaList alternative for AI tools</h1>
+    <p class="lede">
+      Choose BetaList if you want its editors to feature your startup on a launch timeline for early adopters.
+      Every submission is paid. Choose {SITE.name} if you want a free, human-reviewed directory listing for an
+      independent AI product. An approved listing can stay discoverable after launch and can be corrected or removed.
+    </p>
+  </div>
+
+  <p class="hero-cta">
+    <a class="btn btn-primary" href="/new">Browse recent listings</a>
+    <a class="btn btn-ghost" href="/submit-ai-tool">How to list your AI tool</a>
+  </p>
+
+  <article class="prose">
+    <h2>When a BetaList feature is worth considering</h2>
+    <p>
+      If you want early users to try your startup and give feedback, look at the “New today” section on
+      the <a href="https://betalist.com/">BetaList homepage</a> to see where a featured startup appears.
+      You can have a waitlist, a beta or a live product. What matters to the editors is whether their audience
+      is likely to be discovering it for the first time. Widely covered products are a poor fit.
+    </p>
+    <p>
+      On November 30, 2026, the <a href="https://betalist.com/faq">BetaList FAQ</a> stated,
+      “All submissions are paid. There is no free submission option.” BetaList takes a one-time payment at
+      checkout and automatically refunds it in full if the editors decline your startup. Once featured, the
+      payment is final. Faster plans also guarantee a newsletter spot if selected. Check the FAQ and the end
+      of the <a href="https://betalist.com/submit">submission form</a> for current prices and placement terms.
+    </p>
+
+    <h2>What to expect from a free WishMeteor listing</h2>
+    <p>
+      The <a href="/indie-ai-tools-directory">indie AI tools directory</a> gives readers a place to find your
+      product by what it does. Submission, review and listing are free. A reviewer checks ordinary submissions
+      before publication. Approval is not guaranteed, and there is no paid upgrade or priority review.
+      The <a href="/submit-ai-tool">submission guide</a> explains how to prepare your product URL and screenshot.
+    </p>
+    <p>
+      At most {SITE.perRoundCap} ordinary entries go live per review round and {SITE.dailyLaunchCap} per day.
+      Verified accounts authorized for automatic publication can publish directly outside those limits.
+      Entering an authorized account’s email alone does not grant that permission.
+    </p>
+    <p>
+      If you are comparing BetaList alternatives for a launch campaign, a {SITE.name} listing carries no promise
+      of BetaList’s early-adopter audience, newsletter placement or launch-day pageviews. If you’re planning
+      around a specific date, see <a href="/product-hunt-alternative-ai-tools">how a Product Hunt launch day compares with a directory listing</a>.
+    </p>
+
+    <h2>What can you learn from the easi.run listing?</h2>
+    <p>
+      Suppose your AI agent gets stuck midway through a browser task. Can you step in without starting over?
+      The <a href="/tool/easi-run">easi.run listing</a> explains that you can watch its Chrome session on your
+      own Linux server, take control, then hand the session back to the agent. Before you try it, check that
+      your server runs Linux x86-64 with systemd and rootful Docker Engine 28 or later.
+      You cover hosting and any external model costs yourself.
+    </p>
+    <p>
+      For a shorter reading list, the <a href="/blog/launch-weekly-2026-11-29">November 23–29 Launch Weekly,
+      “From generated outputs to usable work”</a>, opens with easi.run. Published November 30, 2026,
+      the issue highlights five projects from the 70 public listing records added to {SITE.name} that week.
+    </p>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Frequently asked questions</h2>
+      {faqs.map(({ q, a }) => (
+        <>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </>
+      ))}
+    </section>
+  </article>
+
+  <JsonLd data={{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${SITE.url}/betalist-alternative-ai-tools`,
+    inLanguage: 'en',
+  }} />
+</Base>
