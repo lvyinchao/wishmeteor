@@ -1,3 +1,11 @@
+# BetaList alternative guide — November 30, 2026
+
+- Added `/betalist-alternative-ai-tools` for builders choosing between BetaList’s paid editorial timeline and WishMeteor’s free AI directory. The indie directory hub links back to the guide, and both page sitemaps use its slashless canonical.
+- Both the “betalist” and “betalist alternatives” Google Suggest queries returned “betalist alternatives” with subtype 512 on November 30. The supplied October 1–November 29 Search Console report showed little directory-query demand. [Google Suggest](https://suggestqueries.google.com/complete/search?client=firefox&q=betalist)
+- Checked BetaList’s launch timeline, paid submission policy, automatic refund for declined submissions and newsletter terms on November 30. Current plan prices appear later in the submission process. [BetaList homepage](https://betalist.com/) · [FAQ](https://betalist.com/faq) · [Submission form](https://betalist.com/submit)
+- Checked WishMeteor’s fee and review rules and the easi.run example against the live site. The November 23–29 issue opened with easi.run among five editorial picks from 70 public listing records added that week. [Submission guide](https://wishmeteor.net/submit-ai-tool) · [easi.run listing](https://wishmeteor.net/tool/easi-run) · [Launch Weekly](https://wishmeteor.net/blog/launch-weekly-2026-11-29)
+- `pnpm test` passed 112/112, including rendered metadata, visible FAQ and schema agreement, links, indexability and Worker sitemap coverage. `pnpm build` produced 35 static pages. Local Miniflare served the built guide with HTTP 200, redirected its trailing-slash URL with HTTP 307, and served a built pages sitemap containing the canonical exactly once.
+
 # Toolify alternative guide — November 29, 2026
 
 | Field | Rendered value |
