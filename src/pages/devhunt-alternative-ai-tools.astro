@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE } from '../lib/site.ts';
+
+const title = `DevHunt Alternative for AI Tools: Launch or List? | ${SITE.name}`;
+const description = `DevHunt lists developer tools for free but charges for a launch week. Compare its votes and newsletter with a free, human-reviewed ${SITE.name} listing.`;
+const faqs = [
+  {
+    q: 'Do I have to link back to WishMeteor?',
+    a: 'No. A reciprocal link is not required. The badge is optional and has no effect on review.',
+  },
+  {
+    q: 'Are WishMeteor stars like DevHunt votes?',
+    a: `No. DevHunt votes rank the tools launching that week. On ${SITE.name}, readers can browse without an account and light one star per wish per browser. A star is encouragement, not a vote in a launch contest.`,
+  },
+  {
+    q: 'Can I use both sites for the same release?',
+    a: `Yes, if your tool is for developers and fits the indie AI directory. You might use DevHunt to invite feedback during release week and ${SITE.name} to explain the product to readers who find it later. Neither guarantees traffic.`,
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }]}
+>
+  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'DevHunt alternative' }]} />
+  <div class="page-head">
+    <h1>A DevHunt alternative for AI tools</h1>
+    <p class="lede">
+      Choose DevHunt if you want a week to launch in front of developers, collect votes and reach newsletter readers.
+      Choose {SITE.name} if you want a free, human-reviewed listing for an independent AI product that readers can
+      find after launch. A permanent DevHunt page is free too; it’s the launch week that costs money.
+    </p>
+  </div>
+
+  <p class="hero-cta">
+    <a class="btn btn-primary" href="/category/ai-coding">Browse coding tools</a>
+    <a class="btn btn-ghost" href="/submit-ai-tool">See how to submit</a>
+  </p>
+
+  <article class="prose">
+    <h2>What DevHunt offers as of <time datetime="2026-12-02">December 2, 2026</time></h2>
+    <p>
+      The <a href="https://devhunt.org/">DevHunt homepage</a> puts a new batch of developer tools up for votes each week.
+      A CLI, SDK, coding agent or MCP server fits that audience; an AI product that isn’t for developers does not.
+      Developers sign in with GitHub or Google to vote or comment.
+    </p>
+    <ul>
+      <li><strong>Free listing.</strong> <a href="https://devhunt.org/submit">Submit your tool</a> with its name, website,
+        description, logo and screenshots. It gets a permanent DevHunt page with a nofollow link to your site.</li>
+      <li><strong>$49 launch.</strong> Pay once to choose a launch week. That includes a newsletter spot, a post on X
+        and a permanent dofollow link. The launch gets priority over other launches with the same vote count.</li>
+      <li><strong>Optional super boosts.</strong> Before the week starts, makers can buy the first ($199), second ($149)
+        or third ($99) spot in the launch email. Those spots also set the opening order on the homepage. After that,
+        votes decide the order there and boosts only break ties; they don’t secure a rank for the week.</li>
+    </ul>
+    <p>
+      Recheck the <a href="https://devhunt.org/faq">official DevHunt FAQ</a> for current prices before booking.
+      If you’re planning around a single day rather than a week, see <a href="/product-hunt-alternative-ai-tools">how a Product Hunt launch day compares</a>.
+    </p>
+
+    <h2>What a free WishMeteor listing covers</h2>
+    <p>
+      Submission, review and listing in the <a href="/indie-ai-tools-directory">indie AI tools directory</a> are free.
+      There is no paid placement or upgrade. A person reviews ordinary submissions, and approval is not guaranteed.
+      At most {SITE.perRoundCap} ordinary entries go live per review round and {SITE.dailyLaunchCap} per day.
+      Verified accounts authorized for automatic publication can publish outside those limits; entering an authorized
+      account’s email alone does not grant permission.
+    </p>
+    <p>
+      The <a href="/submit-ai-tool">submission guide</a> asks for your public homepage, not an affiliate link, and a
+      real product screenshot (PNG, JPEG or WebP, up to 5 MB). Your contact email is for your receipt, review and,
+      if approved, a personal blessing and shareable card. It isn’t published or added to a marketing list.
+    </p>
+    <p>
+      An approved listing can stay in the directory after launch and can include a dofollow link to your official site
+      under the <a href="/dofollow-policy">link policy</a>. Listings may be corrected or removed. An entry isn’t a
+      newsletter booking: for the <a href="/blog/launch-weekly-2026-11-29">November 23–29 Launch Weekly</a>, the
+      editors picked five of the 70 listings added that week.
+    </p>
+
+    <h2>What you can learn from the Twain listing</h2>
+    <p>
+      Suppose you’re reviewing a patch that touches six files. Can you read the whole diff and discuss one line with
+      a coding agent? The <a href="/tool/twain-acbdd2ad">Twain listing</a> describes a continuous Git diff with a file
+      tree for jumping between changes. Reviewers can comment on a line or a group of changes, and an agent can join
+      the discussion through the command line.
+    </p>
+    <p>
+      If your next step is resolving a merge, that same listing tells you when to look elsewhere: it rules out merging,
+      three-way comparison and direct editing. Pricing is marked as unconfirmed. For your own tool, show one task
+      in the screenshot and name a related task it doesn’t handle. That gives readers a way to decide whether to try it.
+    </p>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Frequently asked questions</h2>
+      {faqs.map(({ q, a }) => (
+        <>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </>
+      ))}
+    </section>
+  </article>
+
+  <JsonLd data={{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${SITE.url}/devhunt-alternative-ai-tools`,
+    inLanguage: 'en',
+  }} />
+</Base>
