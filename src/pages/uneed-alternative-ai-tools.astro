@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE } from '../lib/site.ts';
+
+const title = `Uneed Alternative for AI Tools: What Stays Listed? | ${SITE.name}`;
+const description = `Compare Uneed’s launch dates and upvote thresholds with a free, human-reviewed ${SITE.name} listing for indie AI tools. See what stays published after launch day.`;
+const faqs = [
+  {
+    q: 'What if I was already in Uneed’s line before the September 2026 reopening?',
+    a: 'The earlier rules still apply. A product already in the free line before the reopening needs a launch-day score of at least 10 to stay published with a do-follow link. Fast-tracks bought before the reopening keep their guaranteed backlink.',
+  },
+  {
+    q: 'Do I need to buy a relaunch just to update my Uneed page?',
+    a: 'No. Editing a product page is free before and after launch. A $15 Relaunch gives you a second launch day when your product has changed significantly.',
+  },
+  {
+    q: 'What if nobody stars my WishMeteor listing?',
+    a: 'You do not need any stars to stay listed. Readers can browse without an account and light one star per wish per browser. Stars are encouragement, not a vote on whether to keep the page.',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }]}
+>
+  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Uneed alternative' }]} />
+  <div class="page-head">
+    <h1>A Uneed alternative for AI tools</h1>
+    <p class="lede">
+      Choose Uneed.best if you want a scheduled launch day and rolling leaderboards. You can wait for a free date
+      or pay to go sooner. Choose {SITE.name} if you want a free, human-reviewed listing for your indie AI tool.
+      Once approved, it can stay in the directory without a launch-day upvote score.
+    </p>
+  </div>
+
+  <p class="hero-cta">
+    <a class="btn btn-primary" href="/indie-ai-tools-directory">Browse the indie AI directory</a>
+    <a class="btn btn-ghost" href="/submit-ai-tool">Prepare a free listing</a>
+  </p>
+
+  <article class="prose">
+    <h2>What Uneed offers as of <time datetime="2026-12-03">December 3, 2026</time></h2>
+    <p>
+      At midnight PST, the <a href="https://www.uneed.best/">Uneed homepage</a> gets a new batch of tech products:
+      up to 50 from the free line plus every paid launch. The daily leaderboard resets then, but voting continues
+      after launch day. The weekly, monthly and yearly leaderboards count the last 7, 30 and 365 days respectively.
+      The weekly newsletter features the week’s top three by votes and two products the team picks.
+    </p>
+
+    <h3>Submitting a product does not schedule its launch</h3>
+    <p>
+      Start on <a href="https://www.uneed.best/submit">Uneed’s submission page</a> without an account. Uneed reads
+      your site, or you fill in the details if it can’t. Sign up to save the product, then return to your dashboard
+      to choose a launch. Uneed <a href="https://www.uneed.best/how-it-works">reviews free submissions</a> and can
+      decline them; it says paid launches are never declined.
+    </p>
+    <p>For a first launch, <a href="https://www.uneed.best/pricing">Uneed’s pricing page</a> lists three options:</p>
+    <ul>
+      <li><strong>Join the line (free).</strong> Uneed assigns the earliest date with room, at least 50 days out.</li>
+      <li><strong>Fast-track ($19.99).</strong> Uneed assigns a date about 14 days out.</li>
+      <li><strong>Skip the waiting line ($39.99).</strong> You pick the exact date.</li>
+    </ul>
+
+    <h3>What stays published the next day?</h3>
+    <p>
+      The <a href="https://www.uneed.best/faqs">Uneed FAQ</a> describes Uneed.best as a 77 DR domain. Your backlink
+      is do-follow on launch day. The next day, Uneed applies the rules for your launch option. On the free line,
+      what matters is your launch-day <em>score</em>, not a headcount: each upvote carries the voter’s multiplier.
+    </p>
+    <table>
+      <thead><tr><th scope="col">Free-line score</th><th scope="col">What happens to the listing</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">20 or more</th><td>Stays published with a do-follow link.</td></tr>
+        <tr><th scope="row">10–19</th><td>Stays published with a nofollow link.</td></tr>
+        <tr><th scope="row">Below 10</th><td>Returns to your dashboard. You cannot rejoin the free line; the next launch must use Fast-track or Skip the waiting line.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>What a paid launch keeps</h3>
+    <p>
+      Fast-track keeps the page published at any score: the link is do-follow at 10 or more and nofollow below 10.
+      Skip the waiting line, Relaunch and launches included with Uneed Pro keep the page and a do-follow link for life,
+      with no minimum score. If a week fits your release better than a day, compare <a href="/devhunt-alternative-ai-tools">DevHunt’s launch week for developer tools</a>.
+    </p>
+
+    <h2>What a free WishMeteor listing covers</h2>
+    <p>
+      A person reviews ordinary submissions. Submission, review and listing are free, but approval is not guaranteed.
+      There is no paid placement or upgrade, and you don’t need to link back. The optional badge has no effect on review.
+      At most {SITE.perRoundCap} ordinary entries go live per review round and {SITE.dailyLaunchCap} per day.
+      Verified accounts authorized for automatic publication can publish outside those limits; entering their email
+      address alone does not grant that permission.
+    </p>
+    <p>
+      The <a href="/submit-ai-tool">submission guide</a> asks for your public homepage, not an affiliate link, and a real
+      product screenshot (PNG, JPEG or WebP, up to 5 MB). We remove known tracking parameters from the URL. Your contact
+      email is for your receipt, review and, if approved, a personal blessing and shareable card. It is not published or
+      added to a marketing list.
+    </p>
+    <p>
+      An approved page can link to your official site as dofollow under the <a href="/dofollow-policy">link policy</a>.
+      It can remain in the directory after launch, but it may be corrected or removed. Neither site guarantees traffic.
+    </p>
+
+    <h2>What you can learn from the Twain listing</h2>
+    <p>
+      Say you need to find every change to a function across a patch. The <a href="/tool/twain-acbdd2ad">Twain listing</a>
+      describes a Git diff viewer that lets you search the modified files together and expand unchanged lines for context.
+      A reviewer can comment on a group of changes, and a coding agent can join that discussion from the command line.
+      If you need to edit the file or resolve a three-way merge, look elsewhere: the entry rules out direct editing,
+      merging and three-way comparison.
+    </p>
+    <p>
+      The <a href="/category/ai-coding">Coding</a> entry was published on October 20, 2026. When we checked on
+      December 3, 2026, it marked pricing as unconfirmed and the official link as approved for dofollow, with no
+      successful link check recorded. Use the listing to judge fit; check the official site for price and availability.
+    </p>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Frequently asked questions</h2>
+      {faqs.map(({ q, a }) => (
+        <>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </>
+      ))}
+    </section>
+  </article>
+
+  <JsonLd data={{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${SITE.url}/uneed-alternative-ai-tools`,
+    inLanguage: 'en',
+  }} />
+</Base>
