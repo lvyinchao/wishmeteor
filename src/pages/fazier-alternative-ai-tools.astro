@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { SITE } from '../lib/site.ts';
+
+const title = `Fazier Alternative for AI Tools: List Without a Badge | ${SITE.name}`;
+const description = `Fazier asks free submitters to link back. Compare its launch dates and homepage features with a free, human-reviewed ${SITE.name} listing for indie AI tools.`;
+const faqs = [
+  {
+    q: 'Does “no backlink required” mean Fazier gives me a backlink?',
+    a: 'No. It means you do not have to link from your site to Fazier. A link in the other direction is a separate plan benefit: on Lite, Fazier offers it to the top three daily products. Basic does not promise a dofollow link.',
+  },
+  {
+    q: 'Can I use a Fazier launch and a WishMeteor listing for the same release?',
+    a: 'Yes. You can book a paid Fazier launch for your announcement and submit your AI tool to WishMeteor separately. The directory review does not reserve a launch date, and approval is not guaranteed.',
+  },
+  {
+    q: 'Do I need votes to keep my WishMeteor listing?',
+    a: 'No. Readers can browse without an account and light one star per wish per browser. Stars are encouragement, not a score that decides whether a listing stays published.',
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  jsonLd={[{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }]}
+>
+  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Fazier alternative' }]} />
+  <div class="page-head">
+    <h1>A Fazier alternative for AI tools</h1>
+    <p class="lede">
+      Launching this week? Fazier’s paid Lite plan lets you choose a day for a homepage feature. Its free Basic
+      plan requires a link back from your homepage or footer and features only selected products. Choose {SITE.name}
+      if you want a free, human-reviewed directory listing for your indie AI tool. After approval, it can stay in
+      the directory without a reciprocal link or badge.
+    </p>
+  </div>
+
+  <p class="hero-cta">
+    <a class="btn btn-primary" href="/submit-ai-tool">Prepare a free listing</a>
+    <a class="btn btn-ghost" href="/indie-ai-tools-directory">Browse the indie AI directory</a>
+  </p>
+
+  <article class="prose">
+    <h2>What Fazier offers as of <time datetime="2026-12-04">December 4, 2026</time></h2>
+    <p>
+      The “Today” list on the <a href="https://fazier.com/">Fazier homepage</a> puts each day’s products alongside
+      short descriptions, pricing labels and vote counts. If you want your product there on announcement day,
+      check the difference between selection and scheduling on <a href="https://fazier.com/submit">Fazier’s submit page</a>.
+    </p>
+    <table>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Launch, placement and link terms</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Basic</th>
+          <td>Free. Fazier says it reviews and lists products within 30 days. A homepage feature is by selection.
+            The free submission uses an embed badge: you must link to Fazier from your homepage or footer.</td>
+        </tr>
+        <tr>
+          <th scope="row">Lite</th>
+          <td>$29 one-time ($39 crossed out). Publish now or schedule for later, with homepage featuring, a permanent
+            listing and social promotion. You need not link back. Fazier offers its backlink to the top three daily
+            products, not to every Lite listing.</td>
+        </tr>
+        <tr>
+          <th scope="row">Premium</th>
+          <td>$49 one-time ($69 crossed out). Adds 15 days of promotion across Fazier, a Premium badge and a launch
+            checklist to Lite. Unlike Lite, this plan explicitly guarantees a backlink from Fazier.</td>
+        </tr>
+        <tr>
+          <th scope="row">Super</th>
+          <td>$99 one-time ($139 shown as the original price). Fazier offers a sponsor spot pinned to the top of
+            its homepage for 15 days, placement across the platform, a permanent listing and a dofollow backlink.
+            You do not have to put a link on your own site.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      If you are comparing what happens to a link after launch day, the
+      <a href="/uneed-alternative-ai-tools">Uneed comparison</a> explains how that site uses a launch-day score instead.
+    </p>
+
+    <h2>What a free WishMeteor listing covers</h2>
+    <p>
+      Submission, review and listing are free. You can’t buy placement or faster review, and the optional badge
+      has no effect on approval. A person reviews ordinary submissions. At most {SITE.perRoundCap} ordinary entries
+      go live per review round and {SITE.dailyLaunchCap} per day. Verified accounts authorized for automatic
+      publication can publish directly outside those limits; entering an authorized account’s email alone does not
+      grant that permission.
+    </p>
+    <p>
+      The <a href="/submit-ai-tool">submission guide</a> asks for your public homepage, not an affiliate link, and a
+      real product screenshot (PNG, JPEG or WebP, up to 5 MB). We canonicalise the URL and remove known tracking
+      parameters. Your contact email is for your receipt, review and, if approved, a personal blessing and shareable
+      card. We don’t publish the address or add it to a marketing list.
+    </p>
+    <p>
+      An approved entry can include a dofollow link to your official site under the <a href="/dofollow-policy">link policy</a>.
+      The page can remain after launch, but we may correct or remove it. A listing is not a booking in
+      <a href="/blog/launch-weekly">Launch Weekly</a>; the editors select which projects to feature there.
+    </p>
+
+    <h2>What you can learn from the Photo to GIF listing</h2>
+    <p>
+      Suppose you want to animate several photos for a release post. The <a href="/tool/photo-to-gif-app">Photo to GIF listing</a>,
+      published and checked on <time datetime="2026-12-04">December 4, 2026</time>, labels the tool “Freemium.”
+      It describes one image and an optional motion prompt as the inputs for a loop. The first free GIF depends on
+      device, connection and capacity; “signing in does not automatically grant another one.” Further generations use credits.
+    </p>
+    <p>
+      That tells a reader planning a set of images more than a pricing label alone. For your own listing, show one
+      input and its result in the screenshot, then explain what a reader can repeat for free. A free directory
+      listing does not mean the product itself has to be free.
+    </p>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Frequently asked questions</h2>
+      {faqs.map(({ q, a }) => (
+        <>
+          <h3>{q}</h3>
+          <p>{a}</p>
+        </>
+      ))}
+    </section>
+  </article>
+
+  <JsonLd data={{
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: `${SITE.url}/fazier-alternative-ai-tools`,
+    inLanguage: 'en',
+  }} />
+</Base>
