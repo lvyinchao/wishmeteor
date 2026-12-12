@@ -16,7 +16,7 @@ const posts = defineCollection({
     toolRefs: z.array(z.string()),
     /** External evidence for claims made in the article. */
     sources: z.array(z.object({ url: z.string().url(), title: z.string(), observedAt: z.string() })).default([]),
-  }).refine(post => post.category === LAUNCH_WEEKLY_CATEGORY || post.toolRefs.length >= 3, {
+  }).refine(post => post.category === LAUNCH_WEEKLY_CATEGORY || post.category === 'community-events' || post.toolRefs.length >= 3, {
     path: ['toolRefs'], message: 'Add at least three project references.',
   }),
 });
