@@ -405,7 +405,7 @@ main {
 }
 
 .grid-cards {
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
 }
 
 .grid-cats {
@@ -515,6 +515,12 @@ main {
 .tool-showcase-card .card-meta {
   margin-top: auto;
   padding-top: .3rem;
+}
+
+.product-story .tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
 .pill {
