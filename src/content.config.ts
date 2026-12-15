@@ -16,8 +16,11 @@ const posts = defineCollection({
     toolRefs: z.array(z.string()),
     /** External evidence for claims made in the article. */
     sources: z.array(z.object({ url: z.string().url(), title: z.string(), observedAt: z.string() })).default([]),
-  }).refine(post => post.category === LAUNCH_WEEKLY_CATEGORY || post.category === 'community-events' || post.toolRefs.length >= 3, {
-    path: ['toolRefs'], message: 'Add at least three project references.',
+  }).refine(post => {
+    if (post.category === 'Product Review') return post.toolRefs.length === 1;
+    return post.category === LAUNCH_WEEKLY_CATEGORY || post.category === 'community-events' || post.toolRefs.length >= 3;
+  }, {
+    path: ['toolRefs'], message: 'Reference one project for a product review or at least three for a guide.',
   }),
 });
 

@@ -263,5 +263,11 @@
     "capturedAt": "2026-10-04T00:57:56.644Z",
     "sha256": "11448509d60c3ad9a26dad9e496cae510f2dae7ac1b8cead149b6917aeb150c8",
     "description": "Official website and waitlist preview. The product is still under development; this is not an operating application screenshot."
+  },
+  "jrji": {
+    "kind": "live-public-interface",
+    "sourcePage": "https://jrji.com",
+    "capturedAt": "2026-12-15T10:59:44.115Z",
+    "sha256": "30db7fa276378a36311c2d570b4963acf2098ce8f3c59a10476921434df012da"
   }
 }
