@@ -1,12 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { getPublicPosts } from '../../lib/public-content.ts';
+import { weeklyIssues } from './_weekly.ts';
+import WeeklyPicks from './_WeeklyPicks.astro';
 import { LAUNCH_WEEKLY_CATEGORY, SITE } from '../../lib/site.ts';
 
-const issues = (await getPublicPosts())
-  .filter((post) => post.data.category === LAUNCH_WEEKLY_CATEGORY)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const [latest, ...issues] = await weeklyIssues();
 const description = 'Editorial picks from each week of new WishMeteor listings, with a look at what each product does well and where it could go next.';
 ---
 
@@ -15,9 +14,11 @@ const description = 'Editorial picks from each week of new WishMeteor listings, 
   <div class="page-head">
     <h1>{LAUNCH_WEEKLY_CATEGORY}</h1>
     <p class="lede">{description}</p>
+    <p>For products added since the last issue, visit the <a href="/new">latest listings</a>.</p>
   </div>
+  {latest && <WeeklyPicks issue={latest} />}
   <section class="section" aria-labelledby="issues">
-    <div class="section-head"><h2 id="issues">Issues</h2></div>
+    <div class="section-head"><h2 id="issues">Earlier issues</h2></div>
     <div class="grid">
       {issues.map((issue) => {
         const date = issue.data.pubDate.toISOString().slice(0, 10);
@@ -25,7 +26,8 @@ const description = 'Editorial picks from each week of new WishMeteor listings, 
           <article class="card">
             <h3><a class="card-title" href={`/blog/${issue.id}`}>{issue.data.title}</a></h3>
             <p>{issue.data.description}</p>
-            <div class="card-meta"><time datetime={date}>{date}</time></div>
+            <div class="card-meta"><time datetime={date}>{date}</time>
+              {issue.data.tags.includes('week-to-date') && <span class="pill">Early edition</span>}</div>
           </article>
         );
       })}

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Submit Your AI Tool for Free | ${SITE.name}`;
 const description = `Submit your AI tool for free to ${SITE.name}. Prepare your product details, understand the review process, and share your project with AI builders.`;
@@ -42,7 +43,7 @@ const faqs = [
   <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Submit your AI tool for free' }]} />
 
   <div class="page-head">
-    <p class="eyebrow">A wishing well for AI builders</p>
+    <p class="eyebrow">For product makers</p>
     <h1>Submit your AI tool for free</h1>
     <p class="lede">
       Give your AI product a place to be discovered by people who care about what you are building.
@@ -52,7 +53,7 @@ const faqs = [
 
   <p class="hero-cta">
     <a class="btn btn-primary" href="/submit">Submit your AI tool</a>
-    <a class="btn btn-ghost" href="/new">Explore the wish sky</a>
+    <a class="btn btn-ghost" href="/new">Browse recent listings</a>
   </p>
 
   <article class="prose">
@@ -77,12 +78,13 @@ const faqs = [
 
     <h2>What happens after you submit</h2>
     <p>
-      Ordinary submissions go through review before appearing in the directory. At most {SITE.dailyLaunchCap} ordinary entries go live
-      per day and {SITE.perRoundCap} per review round. Verified accounts authorized for automatic publication can publish directly
-      without those limits; entering an authorized account's email alone does not grant that permission.
+      Ordinary submissions go through review before appearing in the directory. {publicationLimits}
+      Entering an authorized account's email alone does not grant that permission.
     </p>
     <p>
-      If your submission is approved, you receive a blessing and a shareable card. People can explore the listing and light a star
+      You can submit as a guest and receive review updates by email. To track a submission in your account,
+      <a href="/account?intent=submit">sign in before filling out the form</a>.
+      If approved, you can share your blessing card. People can explore the listing and light a star
       without creating an account. Learn more about <a href="/about">how {SITE.name} works</a> and its community, or explore the
       <a href="/indie-ai-tools-directory">indie AI tools directory</a> for ways to browse.
     </p>

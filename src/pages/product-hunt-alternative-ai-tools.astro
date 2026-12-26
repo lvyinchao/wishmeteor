@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Product Hunt Alternative for AI Tools | ${SITE.name}`;
 const description = `Looking for a Product Hunt alternative for AI tools? Explore ${SITE.name}, a free directory for independent products beyond a single launch day.`;
@@ -69,8 +70,7 @@ const faqs = [
     <p>
       Submission, review and listing are free. There is no paid placement, priority review fee or reciprocal-link requirement;
       the badge is optional. Ordinary submissions are reviewed before publication, and approval is not guaranteed.
-      At most {SITE.dailyLaunchCap} ordinary entries go live per day and {SITE.perRoundCap} per review round.
-      Verified accounts authorized for automatic publication can publish directly without those limits; entering an authorized
+      {publicationLimits} Entering an authorized
       account's email alone does not grant that permission.
     </p>
     <p>

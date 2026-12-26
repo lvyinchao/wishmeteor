@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://wishmeteor.net',
   tagline: 'A little starlight for the things you are building.',
   description:
-    'WishMeteor is a wishing and blessing platform for people building AI products. Share what you are making, receive a personal blessing, and light stars for launches you want to see shine.',
+    'Find AI tools by task, compare pricing and read hands-on launch notes. Submit your own tool or light a star for a maker.',
   sender: 'WishMeteor <support@wishmeteor.net>',
   email: 'support@wishmeteor.net',
   /** Public promise on /submit: hard caps that keep the link pool editorial. */

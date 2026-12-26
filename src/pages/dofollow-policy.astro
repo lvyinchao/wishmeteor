@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Link policy — how ${SITE.name} decides what is dofollow`;
-const description = `The exact rules behind every outbound link on ${SITE.name}: what qualifies for dofollow, what gets nofollowed, how links expire, and how to ask for a removal.`;
+const description = `See how ${SITE.name} handles official product links, verified checks, sitemap inclusion, submission review, publication limits and corrections.`;
 ---
 
 <Base title={title} description={description}>
@@ -12,63 +13,69 @@ const description = `The exact rules behind every outbound link on ${SITE.name}:
   <div class="page-head">
     <h1>Link policy</h1>
     <p class="lede">
-      This page exists so that the rules are not a rumour. If anything here changes, the change lands on this page first.
+      A product page can be public while its official link carries a nofollow attribute.
+      Check the link status on the listing before relying on it.
     </p>
+    <p class="section-intro">Policy text updated <time datetime="2026-12-26">December 26, 2026</time></p>
   </div>
 
   <article class="prose">
-    <h2>What a link here means</h2>
+    <h2>When an official link is dofollow</h2>
     <p>
-      An outbound link on {SITE.name} identifies a product admitted through editorial review or an authorized, verified submitter account. Nothing else is implied. There is no sponsorship tier, no "priority review"
-      payment, and no affiliate arrangement with any listed product, so no link here should be read as a purchase.
+      <strong>Explicit approval.</strong> An editor can approve a dofollow link. Products published by authorized,
+      verified accounts also receive this setting. It applies while the listing remains approved and unarchived.
+      We record website checks separately. A failed check alone does not revoke explicit approval.
     </p>
-
-    <h2>When a link is dofollow</h2>
-    <p>A published product's official link can be approved as dofollow by an editor, or receive dofollow automatically through an authorized, verified submitter account. This approval remains in effect while the product is published. A link check is recorded separately and does not cancel the approved link setting.</p>
-    <p>Other official links qualify for dofollow while all of the following hold:</p>
+    <p><strong>Other links.</strong> All four conditions must hold for a dofollow link.</p>
     <ul>
-      <li>the entry passed review and is marked approved;</li>
-      <li>the target page returns a successful response on our last check;</li>
-      <li>that check is more recent than {SITE.staleAfterDays} days;</li>
-      <li>the entry carries at least {SITE.minDescriptionChars} characters of product description.</li>
+      <li>The entry is approved and its status is neither stale nor archived.</li>
+      <li>Its description contains at least {SITE.minDescriptionChars} characters.</li>
+      <li>The most recent successful check is less than {SITE.staleAfterDays} days old.</li>
+      <li>The current failed check count is zero.</li>
     </ul>
     <p>
-      For links without explicit dofollow approval, if any of those fails, the link is rendered with <code>rel="nofollow ugc"</code> and the entry is dropped from the
-      sitemap until it is fixed. The status is visible on every entry page, so nobody has to guess.
+      We add <code>nofollow</code> and <code>ugc</code> to other official links when these conditions fail.
+      A missing check means the site has no recorded verification at that time. The site may still be reachable.
     </p>
 
-    <h2>What is never accepted</h2>
+    <h2>What appears in the sitemap</h2>
+    <p>
+      The product sitemap includes approved, unarchived listings, including those with nofollow links.
+      Search engines decide what to index and how to rank it. We do not guarantee placement, rankings or traffic.
+    </p>
+
+    <h2>What to submit</h2>
+    <p>
+      Use the public product homepage and a real product screenshot (PNG, JPEG or WebP, up to 5 MB).
+      The screenshot is available to the submitter and reviewers while pending and becomes the public cover after approval.
+      Remove confidential information before uploading.
+    </p>
+    <p>We decline the following submissions.</p>
     <ul>
-      <li>Pages that require a login, a waitlist or a sales call to evaluate.</li>
-      <li>Redirect chains, cloaking, or a submitted URL that is not the destination.</li>
-      <li>Anything whose purpose is to hand out links: marketplaces of links, "get backlinks" services, guest-post farms.</li>
-      <li>Gambling, crypto giveaways, adult content, medical or financial claims with no source.</li>
-      <li>Domain squatting: one wish per product, and we consolidate clones.</li>
+      <li>Pages that require a login, waitlist or sales call to evaluate.</li>
+      <li>Cloaked pages, redirect chains or links that hide the final destination.</li>
+      <li>Link marketplaces, backlink services and guest-post farms.</li>
+      <li>Gambling, crypto giveaways, adult content and unsupported medical or financial claims.</li>
+      <li>Duplicate listings and clones of an existing product.</li>
     </ul>
 
-    <h2>Submission screenshots and review</h2>
-    <p>Every new submission must include a real product screenshot (PNG, JPEG or WebP, up to 5 MB). It is available to the submitter and reviewers while pending, and becomes the listing cover after approval. Screenshots should not contain confidential information.</p>
-    <p>Most submissions require editorial review. An authorized, verified account can publish automatically with a dofollow official link while signed in. Writing an authorized account’s email in a form does not grant that permission.</p>
-
-    <h2>Volume cap</h2>
+    <h2>Review and publication limits</h2>
+    <p>Ordinary submissions require review. {publicationLimits}</p>
     <p>
-      For ordinary submissions, no more than {SITE.dailyLaunchCap} entries go live per day and no more than {SITE.perRoundCap} per review round. This is
-      a quality limit before it is an SEO one: a page that grows a hundred links a week stops being an index and starts being a
-      link farm, which hurts the founders who listed in good faith.
+      Batch exceptions apply only to the individual submissions authorized for that UTC date.
+      Automatic publication requires signing in to a verified account with that permission.
+      Entering its email address alone grants no access. Authorized accounts are exempt from submission quotas
+      and do not consume ordinary review capacity. Validation and duplicate checks still apply.
     </p>
-
-    <p>Authorized automatic-publication accounts are exempt from product submission limits and the daily publication cap. Their publications are recorded separately and do not consume ordinary review capacity. Duplicate products and input validation still apply.</p>
+    <p>
+      <a href="/submit-ai-tool">Submission and review</a> are free. Paid placement, priority review and
+      reciprocal links play no role in approval or link status.
+    </p>
 
     <h2>Removals and corrections</h2>
     <p>
-      Want your entry taken down, retagged, or the wording changed? Email <a href={'mailto:' + SITE.email}>{SITE.email}</a> from the
-      domain you submitted. Removals happen in the next review round, and we do not require a reason.
-    </p>
-
-    <h2>Changes to this policy</h2>
-    <p>
-      Last reviewed {new Date().toISOString().slice(0, 10)}. The current version is deliberately short; when rules get long
-      enough to need a lawyer, they are usually being written to justify a business model.
+      Send the listing URL and any supporting source to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      For a removal request, write from the product domain. You can request removal without giving a reason.
     </p>
   </article>
 </Base>

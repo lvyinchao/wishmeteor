@@ -1,3 +1,4 @@
+import { sitemapDate } from './sitemap.mjs';
 import { SITE } from './site.ts';
 
 /** Absolute URL for the current request path, honouring `site` in astro.config. */
@@ -24,13 +25,11 @@ export function softwareApplication(entry: any, path: string, imageUrl?: string)
     url: canonicalPath(entry.url),
     description: entry.summary,
     applicationCategory: categorySchema(entry.category),
-    operatingSystem: 'Web',
-    ...(entry.pricing === 'free' || entry.pricing === 'open-source'
+    ...(entry.pricing === 'free'
       ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }
       : {}),
     ...(imageUrl ? { image: `${SITE.url}${imageUrl}` } : {}),
-    dateModified: entry.lastVerifiedAt,
-    creator: { '@type': 'Organization', name: entry.name, url: canonicalPath(entry.url) },
+    dateModified: sitemapDate(entry.updatedAt) ?? undefined,
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl(path) },
     citation: entry.sources.map((source: any) => source.url),
     publisher: org,
@@ -120,8 +119,13 @@ const CATEGORY_SCHEMA: Record<string, string> = {
   'evals-observability': 'DeveloperApplication',
   'open-source-models': 'DeveloperApplication',
   productivity: 'ProductivityApplication',
+  'education-learning': 'EducationalApplication',
+  'sports-fitness': 'SportsApplication',
+  'marketing-growth': 'BusinessApplication',
+  'business-services': 'BusinessApplication',
+  'maker-tools': 'UtilitiesApplication',
 };
 
-function categorySchema(id: string): string {
-  return CATEGORY_SCHEMA[id] ?? 'MultimediaApplication';
+function categorySchema(id: string): string | undefined {
+  return CATEGORY_SCHEMA[id];
 }

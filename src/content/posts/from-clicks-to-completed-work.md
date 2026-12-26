@@ -5,7 +5,9 @@ description: "AI can sit inside a small interaction or carry a larger task forwa
 pubDate: 2026-10-02
 category: "AI systems"
 tags: [agents, decision-making, web-apps, product-design]
-toolRefs: [qwen, langchain, crewai]
+updatedDate: 2026-12-26
+archiveNote: "This October 2026 essay describes design choices. The examples refer to the tools discussed at the time."
+toolRefs: []
 sources:
   - { url: "https://mp.weixin.qq.com/s/xc5mMBVU1TD2RUkwpIzDFA", title: "Original Chinese article on decision models and web agents", observedAt: "2026-10-02" }
   - { url: "https://doi.org/10.1016/0004-3702(91)90015-C", title: "Principles of metareasoning", observedAt: "2026-10-02" }
@@ -27,7 +29,7 @@ The limit is just as important as the opportunity. A fast choice is not the same
 
 Some requests are better described as outcomes: compare a set of examples, gather evidence, check the differences, and prepare a report. These jobs need a loop that can keep track of the goal, call appropriate tools, inspect the results, and decide what to do next.
 
-In that pattern, a language model can interpret instructions and select actions; an execution layer can manage context and tools; and the application can present progress, evidence, and files in a usable form. Frameworks such as [LangChain](/tool/langchain) and [CrewAI](/tool/crewai) illustrate parts of this agent-building landscape, while model families such as [Qwen](/tool/qwen) can supply the underlying language or decision capabilities. These are examples of building blocks, not guarantees of quality: the workflow still needs boundaries, checks, and a way to stop.
+In that pattern, a language model can interpret instructions and select actions; an execution layer can manage context and tools; and the application can present progress, evidence, and files in a usable form. Frameworks such as LangChain and CrewAI illustrate parts of this agent-building landscape, while model families such as Qwen can supply the underlying language or decision capabilities. These are examples of building blocks, not guarantees of quality: the workflow still needs boundaries, checks, and a way to stop.
 
 A practical research helper, for instance, might run a fixed set of comparisons, save each result, summarize where the outputs differ, and leave the evidence available for review. The person should be able to see what was tested and correct a mistaken assumption before relying on the final report.
 

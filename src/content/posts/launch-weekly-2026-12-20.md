@@ -6,6 +6,12 @@ pubDate: 2026-12-21
 category: "Launch Weekly"
 tags: [launch-weekly, product-reviews, publishing, maker-tools]
 toolRefs: ["barcodeworkbench", "sciloom", "timedsubs", "photo2manual", "tiled-printing"]
+pickFindings:
+  barcodeworkbench: "The PDF omitted the invalid row. Fixing one check digit brought the label count from three back to four."
+  sciloom: "Changing the screening count by one triggered two warnings. An error in a database subtotal went unnoticed."
+  timedsubs: "Selecting English cue 15 highlighted its Spanish passage and moved the audio to 40.1 seconds."
+  photo2manual: "The SVG kept each callout number as editable text and each circle as a separate shape."
+  tiled-printing: "Doubling the poster width took 16 sheets instead of four. The preview dropped from 86 to 43 DPI."
 sources:
   - { url: "https://wishmeteor.net/api/content?limit=48", title: "WishMeteor publication dates and categories", observedAt: "2026-12-21" }
   - { url: "https://barcodeworkbench.com/bulk-barcode-generator", title: "Bulk barcode preview, validation and PDF output", observedAt: "2026-12-21" }

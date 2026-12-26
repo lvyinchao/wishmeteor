@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
-const title = `About ${SITE.name} — a wishing well for AI builders`;
-const description = `The story behind ${SITE.name}: a wishing and blessing platform for people bringing AI products into the world.`;
+const title = `About ${SITE.name} — an independent AI tools directory`;
+const description = `Discover how ${SITE.name} lists AI tools, selects projects for Launch Weekly and helps makers share their work with the people who might use it.`;
 ---
 
 <Base title={title} description={description}>
@@ -12,47 +13,51 @@ const description = `The story behind ${SITE.name}: a wishing and blessing platf
   <div class="page-head">
     <h1>About {SITE.name}</h1>
     <p class="lede">
-      {SITE.name} is a wishing and blessing platform for people building AI products. We gather thoughtful projects beneath
-      one sky, then invite the community to help the launches they believe in shine a little brighter.
+      We help people find independent AI tools for a specific task. Makers can share what they built,
+      who it helps and what they hope to see it become.
+    </p>
+    <p class="hero-cta">
+      <a href="/new" class="btn btn-primary">Explore the latest listings</a>
+      <a href="/blog/launch-weekly" class="btn btn-ghost">Read Launch Weekly</a>
     </p>
   </div>
 
   <article class="prose">
-    <h2>Why it is called that</h2>
+    <h2>How to choose a tool</h2>
     <p>
-      The name comes from the moment before a launch: a mix of hope, nerves, and the courage to let an idea leave your hands.
-      We want this to feel like a place that understands that moment. Each founder can share the intention behind their work,
-      receive a blessing written for their product, and find encouragement from people who choose to light a star for it.
+      Browse the <a href="/indie-ai-tools-directory">indie AI tools directory</a> by category.
+      Open a listing for its description, pricing information when available and a link to the official website.
+      Check the current terms there before sharing files or subscribing.
+    </p>
+    <p>
+      <a href="/blog/launch-weekly">Launch Weekly</a> takes a closer look at selected listings.
+      A product may appear in the directory without a hands-on test. Look at the issue date, sources and
+      examples to see what we tried and where our evidence ends.
     </p>
 
-    <h2>How projects find their place</h2>
+    <h2>How products get listed</h2>
     <p>
-      We look across communities, research releases, product announcements, and official sources for projects worth knowing.
-      That research helps us find candidates; it never publishes anything automatically. A human reads each candidate, and the entry text is
-      written from scratch against what the product actually does. Regular maintenance keeps the collection useful and up to date.
-      Explore the <a href="/indie-ai-tools-directory">indie AI tools directory</a> to discover projects and browse by category.
+      Products come from maker submissions and research across communities, announcements and official sources.
+      Research and writing can include automated assistance. Ordinary submissions go through review.
+      {publicationLimits}
+    </p>
+    <p>
+      Submission is free. We offer no paid placement or priority review. Linking back and displaying a badge
+      are optional. Our <a href="/dofollow-policy">link policy</a> explains website checks, official links
+      and publication exceptions.
     </p>
 
-    <h2>What will never happen here</h2>
-    <ul>
-      <li>Paid placement or a priority review fee. Every founder enters the same sky.</li>
-      <li>Reciprocal-link requirements. The badge is optional and carries no weight either way.</li>
-      <li>Auto-generated descriptions. A model helps us find things and draft long passages; nothing goes public that a person has not read and corrected.</li>
-      <li>Mass ingestion. Every project receives thoughtful review before it appears.</li>
-    </ul>
+    <h2>What a wish means</h2>
+    <p>
+      A maker can <a href="/submit">submit a project</a> with a short wish about what it might achieve.
+      Approved submissions can receive a blessing and a shareable card. Visitors can light a star
+      for a project without creating an account, once per browser.
+    </p>
 
     <h2>Corrections</h2>
     <p>
-      Pricing pages lie, and this index is wrong about things sometimes. If an entry misstates what your product costs or does,
-      email <a href={'mailto:' + SITE.email}>{SITE.email}</a> with a link to the source and it gets fixed in the next round —
-      that is a genuine request, not a form reply.
-    </p>
-
-    <h2>Colophon</h2>
-    <p>
-      The wish sky grows through thoughtful review and community participation. Star votes are stored without account creation,
-      and a browser can light one star for each wish. We write and maintain this place for people building ambitious things,
-      with room for an idea at every stage of its journey.
+      If a price has changed, a website has moved or a description needs work, send the listing URL and a source
+      to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
     </p>
   </article>
 </Base>

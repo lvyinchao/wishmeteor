@@ -3,6 +3,7 @@ approved: true
 title: "Launch Weekly: Tools for work you need to repeat"
 description: "Five editorial picks from 60 new listings so far this week: agent browsers, Roblox prototypes, image batches, subtitle recovery and structured market data."
 pubDate: 2026-11-28
+updatedDate: 2026-12-26
 category: "Launch Weekly"
 tags: [launch-weekly, product-reviews, workflow-tools, week-to-date]
 toolRefs: [easi-run, levelshaper, imgbulk, geeklink, dataxapi, doodara, imagelier, ghost-mannequin-tool]
@@ -21,6 +22,8 @@ sources:
 ---
 
 **November 23–28, 2026 · week to date · Beijing time**
+
+For the complete week, see [the November 23–29 edition](/blog/launch-weekly-2026-11-29).
 
 **Snapshot: 28 Nov 2026, 08:32.** This is a Saturday progress edition, not a completed seven-day report. WishMeteor has added **60 listing records** since Monday. The preceding complete week contained **47**. Their reporting lengths differ, so the two totals are context rather than a growth rate.
 
@@ -120,6 +123,9 @@ The left column is a partial week; the right is a complete week. Counts describe
 
 ## Every listing added this week so far
 
+<details>
+<summary>Browse all 60 listings in publication order</summary>
+
 Publication order, using Beijing dates. A domain-qualified name distinguishes a route when identity or ownership should not be assumed. Beta entries are included in the inventory, not presented as verified working services.
 
 | Date | Listing | Focus | Status |
@@ -184,6 +190,8 @@ Publication order, using Beijing dates. A domain-qualified name distinguishes a 
 | 11-28 | [GeekLink](/tool/geeklink) | Extract burned-in subtitles, transcribe speech and translate subtitle files in a desktop editing and export workflow. | Public listing |
 | 11-28 | [Doodara](/tool/doodara) | Turn a story idea into an illustrated picture book with age, language and style choices and an online reading preview. | Public listing |
 | 11-28 | [Remove Text From Video](/tool/remove-text-from-video-net) | Preview removal of burned-in captions or text overlays from authorized clips before paying to process the full video. | Public listing |
+
+</details>
 
 ## Scope and method
 

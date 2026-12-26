@@ -96,9 +96,50 @@ const description = 'Sign in or create a WishMeteor account with Google or email
     message.dataset.kind = kind;
   }
 
+  // Only rebuild known internal destinations. A return never submits a form or follows a tool.
+  const pendingReturn = 'wishmeteor:verify-project';
+  function destination(intent: unknown, project: unknown): string {
+    if (intent === 'submit') return '/submit';
+    if (intent !== 'save' && intent !== 'follow') return '';
+    if (typeof project !== 'string' || project.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project)) return '';
+    return '/tool/' + project + '#' + intent + '-project';
+  }
+  const params = new URLSearchParams(location.search);
+  const intent = params.get('intent'), project = params.get('project');
+  let resume = resetToken || params.has('oauth_request') ? '' : destination(intent, project);
+  function awaitVerification() {
+    // The verification email can open in another tab. Store no email address or token.
+    try {
+      if (resume) localStorage.setItem(pendingReturn, JSON.stringify({intent, project: intent === 'submit' ? null : project, expires: Date.now() + 86_400_000}));
+      else localStorage.removeItem(pendingReturn);
+    } catch { /* The original account tab still has the return intent. */ }
+    setMode('login');
+    if (password) password.value = '';
+    setMessage('Check your inbox for a verification link. It is valid for 24 hours. After verifying, sign in to continue.', 'success');
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(pendingReturn) ?? 'null');
+    if (saved && !(saved.expires > Date.now())) localStorage.removeItem(pendingReturn);
+    else if (saved && !resume && !resetToken && !params.has('oauth_request') && params.get('verified') === 'success') {
+      localStorage.removeItem(pendingReturn);
+      resume = destination(saved.intent, saved.project);
+    }
+  } catch { /* A normal account login remains available. */ }
+  if (resume) {
+    const hint = document.querySelector<HTMLElement>('.account-page__intro .lede');
+    if (hint) hint.textContent = resume === '/submit'
+      ? 'After signing in, return to the submission form to track your new listing.'
+      : 'After signing in, return to the project and confirm your choice there.';
+  }
+
   function showAccount(account: AccountInfo) {
     const oauthRequest=new URLSearchParams(location.search).get('oauth_request');
     if(oauthRequest && /^[a-f0-9]{64}$/.test(oauthRequest)){location.assign('/oauth/consent?request='+oauthRequest);return;}
+    if (resume) {
+      try { localStorage.removeItem(pendingReturn); } catch { /* Optional storage. */ }
+      location.replace(resume);
+      return;
+    }
     currentEmail=account.email;
     if(password)password.value='';
     if (formView) formView.hidden = true;
@@ -346,8 +387,7 @@ const description = 'Sign in or create a WishMeteor account with Google or email
       if (!result.ok) {
         setMessage(errorText(String(result.data.error ?? 'unknown')), 'error');
       } else if (mode === 'register') {
-        setMessage('Check your inbox for a verification link. It will be valid for 24 hours.', 'success');
-        form.reset();
+        awaitVerification();
       } else {
         showAccount(result.data.account as AccountInfo);
       }
@@ -389,7 +429,7 @@ const description = 'Sign in or create a WishMeteor account with Google or email
             const result = await request('/api/auth/google', { credential, ...(password?.value ? {password:password.value} : {}) });
             if (!result.ok) {if(status)status.textContent=errorText(String(result.data.error ?? 'unknown'));}
             else if(result.data.account) {showAccount(result.data.account as AccountInfo);if(connect&&status)status.textContent='Google sign-in is connected.';}
-            else setMessage('Check your inbox to confirm your email before signing in.','success');
+            else awaitVerification();
           } catch {
             setMessage('Connection trouble. Please try again.', 'error');
           }

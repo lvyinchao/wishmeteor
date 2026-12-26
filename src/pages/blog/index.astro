@@ -44,6 +44,8 @@ const description = `Stories and practical notes from WishMeteor about discoveri
               <div class="card-meta">
                 <time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
                 <span class="pill">{post.data.category}</span>
+                {post.data.archiveNote && <span class="pill">Archive</span>}
+                {post.data.tags.includes('week-to-date') && <span class="pill">Early edition</span>}
                 {post.data.toolRefs.length > 0 && <span>{post.data.toolRefs.length} {post.data.toolRefs.length === 1 ? 'tool' : 'tools'} referenced</span>}
               </div>
             </article>

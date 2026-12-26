@@ -3,6 +3,7 @@ approved: true
 title: "Launch Weekly: Small tools, clear handoffs"
 description: "Five editorial picks from 100 listings added December 7–13: measured parts, statement rows, transparent video, recipe cards and local frame extraction."
 pubDate: 2026-12-14
+updatedDate: 2026-12-26
 category: "Launch Weekly"
 tags: [launch-weekly, product-reviews, workflow-tools, local-processing]
 toolRefs: ["snugfit", "bank-statement-converter-me", "renderalpha", "cookbook-cards", "extractframes", "photo-pattern-maker"]
@@ -129,6 +130,9 @@ Both columns use complete Monday-to-Monday weeks in Asia/Shanghai. Counts descri
 
 ## Every listing added during the week
 
+<details>
+<summary>Browse all 100 listings in publication order</summary>
+
 Publication order, using Beijing dates. These are directory additions, which can include older products, related services or different operators using a model family name. The list does not establish 100 independent businesses or 100 newly released models.
 
 | Date | Listing | Focus | Status |
@@ -233,6 +237,8 @@ Publication order, using Beijing dates. These are directory additions, which can
 | 12-13 | [Santa Caught on Camera](/tool/santa-caught-on-camera) | Create fictional Santa camera scenes from an empty-room photo, with paid video generation. | Public listing |
 | 12-13 | [SceneOak](/tool/sceneoak) | Plan short videos from prompts or photos, with visible credit quotes and several model choices. | Public listing |
 | 12-13 | [Hairtryout](/tool/hairtryout) | Explore hairstyle and color concepts, separating local previews from consent-based cloud edits. | Public listing |
+
+</details>
 
 ## Scope and method
 

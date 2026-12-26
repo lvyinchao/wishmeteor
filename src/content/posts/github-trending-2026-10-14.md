@@ -5,7 +5,9 @@ description: "Today's GitHub Trending: agent reverse engineering, a local Eleven
 pubDate: 2026-10-14
 category: "agents-automation"
 tags: [github-trending, open-source, ai-agents, agent-skills, developer-tools]
-toolRefs: [claude-code, cursor, elevenlabs, heygen]
+updatedDate: 2026-12-26
+archiveNote: "This daily snapshot records GitHub activity on the publication date. Use the repository links below to check current releases and project status."
+toolRefs: []
 sources:
   - { url: "https://github.com/trending", title: "GitHub Trending (daily: all languages, TypeScript, Python)", observedAt: "2026-10-14" }
   - { url: "https://github.com/morluto/rea", title: "morluto/rea", observedAt: "2026-10-14" }

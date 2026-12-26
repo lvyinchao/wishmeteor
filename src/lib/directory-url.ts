@@ -8,14 +8,15 @@ export function isDirectoryPath(path: string): boolean {
 export function directoryPageUrl(url: URL, page: number): URL {
   const result = new URL(url);
   const category = /^\/category\/([a-z0-9-]+)(?:\/\d+)?\/?$/.exec(url.pathname);
-  const base = category ? `/category/${category[1]}` : '/new';
-  result.pathname = url.pathname === '/' && page === 1 ? '/' : base + (page > 1 ? `/${page}` : '');
+  const selected = category?.[1] || url.searchParams.get('category');
+  const hasCategory = selected && selected !== 'all' && /^[a-z0-9-]+$/.test(selected);
+  const base = hasCategory ? `/category/${selected}` : '/new';
+  result.pathname = !hasCategory && url.pathname === '/' && page === 1 ? '/' : base + (page > 1 ? `/${page}` : '');
   result.searchParams.delete('page');
   for (const key of [...result.searchParams.keys()]) {
-    if (!['q', 'category', 'pricing', 'origin', 'sort', 'limit', 'cursor'].includes(key)) result.searchParams.delete(key);
+    if (!['q', 'pricing', 'origin', 'sort', 'limit', 'cursor'].includes(key)) result.searchParams.delete(key);
   }
-  if (category) result.searchParams.delete('category');
-  for (const [key, neutral] of [['q', ''], ['category', 'all'], ['pricing', 'all'], ['origin', 'all'], ['sort', 'newest']]) {
+  for (const [key, neutral] of [['q', ''], ['pricing', 'all'], ['origin', 'all'], ['sort', result.searchParams.get('q') ? '' : 'newest'], ['limit','12'], ['cursor','']]) {
     if (result.searchParams.has(key) && result.searchParams.getAll(key).every(value => !value || value === neutral)) result.searchParams.delete(key);
   }
   result.searchParams.sort();

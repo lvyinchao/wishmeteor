@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `A BetaList Alternative for AI Tools | ${SITE.name}`;
-const description = `Compare BetaList’s paid startup features with a free, human-reviewed listing on ${SITE.name}. See which fits your AI tool and what readers learn from a listing.`;
+const description = `Compare BetaList’s paid startup features with a free listing on ${SITE.name}. See which fits your AI tool and what readers learn from a listing.`;
 const faqs = [
   {
     q: 'Can I submit to BetaList with just an app store link?',
@@ -40,7 +41,7 @@ const faqs = [
     <h1>A BetaList alternative for AI tools</h1>
     <p class="lede">
       Choose BetaList if you want its editors to feature your startup on a launch timeline for early adopters.
-      Every submission is paid. Choose {SITE.name} if you want a free, human-reviewed directory listing for an
+      Every submission is paid. Choose {SITE.name} if you want a free directory listing for an
       independent AI product. An approved listing can stay discoverable after launch and can be corrected or removed.
     </p>
   </div>
@@ -74,8 +75,7 @@ const faqs = [
       The <a href="/submit-ai-tool">submission guide</a> explains how to prepare your product URL and screenshot.
     </p>
     <p>
-      At most {SITE.perRoundCap} ordinary entries go live per review round and {SITE.dailyLaunchCap} per day.
-      Verified accounts authorized for automatic publication can publish directly outside those limits.
+      {publicationLimits}
       Entering an authorized account’s email alone does not grant that permission.
     </p>
     <p>

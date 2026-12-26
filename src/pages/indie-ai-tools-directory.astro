@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Indie AI Tools Directory | ${SITE.name}`;
 const description = `Explore ${SITE.name}, an indie AI tools directory for discovering projects from independent builders. Browse new listings, explore categories, and light a star.`;
@@ -17,7 +18,7 @@ const faqs = [
   },
   {
     q: 'How are projects chosen for the directory?',
-    a: 'Projects can come from maker submissions or research across communities and official sources. Ordinary submissions go through review, and a human reads each research candidate. Verified accounts authorized for automatic publication can publish directly.',
+    a: 'Projects can come from maker submissions or research across communities and official sources. Ordinary submissions go through review. Verified accounts authorized for automatic publication can publish directly.',
   },
   {
     q: 'How can I correct an entry?',
@@ -59,13 +60,9 @@ const faqs = [
     <h2>How projects find their place</h2>
     <p>
       Makers can submit their products, and ordinary submissions are reviewed before they appear. We also look across communities,
-      research releases, product announcements, and official sources for candidates. That research never publishes anything automatically:
-      a human reads each candidate, and its entry text is written from scratch against what the product actually does.
-    </p>
-    <p>
-      A model may help find candidates and draft long passages, but nothing from that research goes public without a person reading and
-      correcting it. There is no mass ingestion. Verified accounts authorized for automatic publication can publish directly;
-      entering an authorized account's email alone does not grant that permission. Read more <a href="/about">about {SITE.name}</a>.
+      research releases, product announcements and official sources for candidates.
+      Research and writing may include automated assistance. A directory listing alone does not imply hands-on testing.
+      Read more <a href="/about">about {SITE.name}</a> or see selected projects in <a href="/blog/launch-weekly">Launch Weekly</a>.
     </p>
 
     <h2>Find something to explore</h2>
@@ -86,8 +83,7 @@ const faqs = [
     <h2>A directory without paid placement</h2>
     <p>
       There is no listing fee, paid placement, priority review fee, or reciprocal-link requirement. The badge is optional and
-      carries no weight either way. To keep the collection editorial, at most {SITE.dailyLaunchCap} ordinary entries go live per day
-      and {SITE.perRoundCap} per review round. Verified accounts authorized for automatic publication can publish directly without those limits.
+      carries no weight either way. {publicationLimits}
       If you are considering a paid listing on Toolify, <a href="/toolify-alternative-ai-tools">compare the two submission routes</a>.
     </p>
 

@@ -8,8 +8,8 @@ import { publicHeader } from '../src/lib/public-shell.ts';
 const fixture=()=>{const env=environment();env.EMAIL=undefined;for(let n=0;n<32;n++)store(env,tool('directory-'+n,{category:n<25?'ai-coding':'ai-chat'}));return env;};
 const links=text=>[...text.matchAll(/<a class="catalog-page" href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&'));
 
-test('news and directory paths select only their own navigation entry',()=>{
- for(const [path,active] of [['/news','/news'],['/news?topic=launches','/news'],['/new','/new'],['/new?q=complete','/new'],['/new/2','/new'],['/category/ai-coding','/new'],['/','/new'],['/?q=complete','/new']]) {
+test('collection, editorial and directory paths select only their own navigation entry',()=>{
+ for(const [path,active] of [['/collections/shortlist','/collections'],['/blog','/blog'],['/blog/launch-weekly-2026-12-20','/blog/launch-weekly'],['/new','/new'],['/new?q=complete','/new'],['/new/2','/new'],['/category/ai-coding','/new'],['/','/new'],['/?q=complete','/new']]) {
   const current=[...publicHeader(path).matchAll(/<a href="([^"]+)" aria-current="page"/g)].map(x=>x[1]);assert.deepEqual(current,[active],path);
  }
 });

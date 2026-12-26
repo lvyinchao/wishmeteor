@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `There's An AI For That Alternative for AI Tools | ${SITE.name}`;
-const description = `Compare the public launch fees at TAAFT with ${SITE.name}, a free There's An AI For That alternative for browsing independent AI tools or submitting one for human review.`;
+const description = `Compare the public launch fees at TAAFT with ${SITE.name}, a free There's An AI For That alternative for browsing independent AI tools or submitting one for review.`;
 const faqs = [
   { q: 'Did TAAFT offer a free submission form?', a: 'On November 27, 2026, neither public launch URL showed a standing free submission form. That observation covers those two pages, not every possible promotion.' },
   { q: `Do I need to link back to ${SITE.name}?`, a: 'No. A reciprocal link is not required. The badge is optional and does not affect review.' },
@@ -20,7 +21,7 @@ const faqs = [
   <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: "There's An AI For That alternative" }]} />
   <div class="page-head">
     <h1>A There's An AI For That alternative for AI tools</h1>
-    <p class="lede">If you want a smaller directory of independent AI products, try {SITE.name}. You can browse approved listings without an account or submit your own tool for human review without paying a fee. If you want a broad index organized by task, TAAFT is the better starting point.</p>
+    <p class="lede">If you want a smaller directory of independent AI products, try {SITE.name}. You can browse approved listings without an account or submit your own tool for review without paying a fee. If you want a broad index organized by task, TAAFT is the better starting point.</p>
   </div>
   <article class="prose">
     <h2>Browsing TAAFT and launching on it are different decisions</h2>
@@ -38,7 +39,7 @@ const faqs = [
 
     <h2>List your product without buying placement</h2>
     <p>Prepare a public homepage and a screenshot of someone using the product. For an audiobook tool, show how a builder assigns a voice to a line rather than sending a logo. Follow the <a href="/submit-ai-tool">submission guide</a> to send it for review. Submission, review and listing are free; there is no paid upgrade or priority queue to buy into.</p>
-    <p>Ordinary entries do not go live automatically. At most {SITE.perRoundCap} go live per review round and {SITE.dailyLaunchCap} per day. Those are ceilings, not a promised date or an assurance of approval. See <a href="/about">how the directory is reviewed</a> for the editorial policy.</p>
+    <p>Ordinary entries do not go live automatically. {publicationLimits} No publication date or approval is guaranteed. See <a href="/about">how the directory is reviewed</a> for the editorial policy.</p>
     <p>Comparing other routes? The <a href="/product-hunt-alternative-ai-tools">Product Hunt guide</a> covers launch-day discovery; the <a href="/futurepedia-alternative-ai-tools">Futurepedia guide</a> explains where to find its tool categories.</p>
 
     <section aria-labelledby="faq">

@@ -5,7 +5,9 @@ description: "Today's GitHub Trending: Anthropic's Claude Code plugins surge, Cu
 pubDate: 2026-10-17
 category: "agents-automation"
 tags: [github-trending, open-source, ai-agents, agent-skills, developer-tools, plugins]
-toolRefs: [claude-code, cursor, elevenlabs]
+updatedDate: 2026-12-26
+archiveNote: "This daily snapshot records GitHub activity on the publication date. Use the repository links below to check current releases and project status."
+toolRefs: []
 sources:
   - { url: "https://github.com/trending", title: "GitHub Trending (daily)", observedAt: "2026-10-17" }
   - { url: "https://github.com/anthropics/claude-plugins-official", title: "anthropics/claude-plugins-official", observedAt: "2026-10-17" }

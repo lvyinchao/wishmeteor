@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `DevHunt Alternative for AI Tools: Launch or List? | ${SITE.name}`;
-const description = `DevHunt lists developer tools for free but charges for a launch week. Compare its votes and newsletter with a free, human-reviewed ${SITE.name} listing.`;
+const description = `DevHunt lists developer tools for free but charges for a launch week. Compare its votes and newsletter with a free ${SITE.name} listing.`;
 const faqs = [
   {
     q: 'Do I have to link back to WishMeteor?',
@@ -40,7 +41,7 @@ const faqs = [
     <h1>A DevHunt alternative for AI tools</h1>
     <p class="lede">
       Choose DevHunt if you want a week to launch in front of developers, collect votes and reach newsletter readers.
-      Choose {SITE.name} if you want a free, human-reviewed listing for an independent AI product that readers can
+      Choose {SITE.name} if you want a free listing for an independent AI product that readers can
       find after launch. A permanent DevHunt page is free too; it’s the launch week that costs money.
     </p>
   </div>
@@ -75,9 +76,8 @@ const faqs = [
     <h2>What a free WishMeteor listing covers</h2>
     <p>
       Submission, review and listing in the <a href="/indie-ai-tools-directory">indie AI tools directory</a> are free.
-      There is no paid placement or upgrade. A person reviews ordinary submissions, and approval is not guaranteed.
-      At most {SITE.perRoundCap} ordinary entries go live per review round and {SITE.dailyLaunchCap} per day.
-      Verified accounts authorized for automatic publication can publish outside those limits; entering an authorized
+      There is no paid placement or upgrade. Ordinary submissions go through review, and approval is not guaranteed.
+      {publicationLimits} Entering an authorized
       account’s email alone does not grant permission.
     </p>
     <p>

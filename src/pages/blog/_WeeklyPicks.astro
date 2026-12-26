@@ -1,0 +1,50 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { referencedTools } from './_weekly.ts';
+
+interface Props {
+  issue: CollectionEntry<'posts'>;
+}
+const { issue } = Astro.props;
+const date = issue.data.pubDate.toISOString().slice(0, 10);
+const period = issue.body?.match(/^\*\*([^*\n]+Beijing time)\*\*$/m)?.[1];
+const path = `/blog/${issue.id}`;
+const { headings } = await render(issue);
+const sections = headings.filter(h => h.depth === 2 && /^\d+\.\s/.test(h.text));
+const picks = referencedTools(issue).slice(0, 5);
+---
+<section class="section" aria-labelledby="weekly-picks" data-task="launch-weekly">
+  <p class="eyebrow">Latest issue · Published <time datetime={date}>{date}</time></p>
+  <h2 id="weekly-picks"><a href={path}>{issue.data.title}</a></h2>
+  {period && <p class="section-intro">{period}</p>}
+  <p class="section-intro">{issue.data.description}</p>
+  <ol class="picks">
+    {picks.map(({ slug, name }, index) => {
+      const section = sections[index];
+      const caption = section?.text.replace(/^\d+\.\s/, '');
+      const finding = issue.data.pickFindings?.[slug];
+      return (
+        <li>
+          <a href={`/tool/${slug}`}>{name}</a>
+          <span>
+            {finding && <span>{finding} </span>}
+            {section && caption?.startsWith(name) && (
+              <a class="evidence" href={`${path}#${section.slug}`} aria-label={finding ? `See the test for ${name}` : undefined}>
+                {finding ? 'See the test' : caption}
+              </a>
+            )}
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+  <a class="text-link" href={path}>Read the full issue and browse its listings →</a>
+</section>
+
+<style>
+  .picks { list-style: none; padding: 0; margin-block: 1rem; }
+  .picks li { display: grid; grid-template-columns: minmax(9rem, 24%) 1fr; gap: .4rem 1rem; padding-block: .85rem; border-top: 1px solid var(--line); }
+  .picks li > :first-child { font-weight: 650; overflow-wrap: anywhere; }
+  .evidence { text-underline-offset: 3px; }
+  @media (max-width: 38rem) { .picks li { grid-template-columns: 1fr; } }
+</style>

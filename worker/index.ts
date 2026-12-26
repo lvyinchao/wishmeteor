@@ -19,7 +19,7 @@ async function publicResponse(request:Request,env:Env,ctx:ExecutionContext):Prom
  const card=/^\/tool\/([a-z0-9-]+)\/card\.(svg|png)$/.exec(url.pathname);
  const version=await new CatalogRepository(env.DB).version();
  const key=new URL(url.origin+`/__wmcache/${env.RELEASE_REVISION ?? 'local'}/${version.version}/${card?0:version.starVersion}/${card?'card':Math.floor(Date.now()/60000)}`+url.pathname);
- for(const name of ['q','category','pricing','origin','sort','cursor','page','limit','slugs','week','v','view'])if(url.searchParams.has(name))key.searchParams.set(name,url.searchParams.get(name)!);
+ for(const name of ['q','category','pricing','origin','sort','cursor','page','limit','slugs','task','week','v','view'])if(url.searchParams.has(name))key.searchParams.set(name,url.searchParams.get(name)!);
  key.searchParams.sort();
  const cache=typeof caches==='undefined'?undefined:caches.default;
  let response=await cache?.match(new Request(key));

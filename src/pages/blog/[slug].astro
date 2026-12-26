@@ -1,8 +1,9 @@
 ---
-import { render } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { loadPublicCatalog, getPublicPosts } from '../../lib/public-content.ts';
+import { referencedTools } from './_weekly.ts';
+import { getPublicPosts } from '../../lib/public-content.ts';
 import { OG } from '../../lib/og.mjs';
 import { blogPosting, breadcrumbs as breadcrumbData } from '../../lib/jsonld.ts';
 import { LAUNCH_WEEKLY_CATEGORY, SITE } from '../../lib/site.ts';
@@ -12,13 +13,19 @@ export const getStaticPaths = async () => {
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 };
 
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
 const { post } = Astro.props;
-const { Content } = await render(post);
-const { tools } = loadPublicCatalog();
-const referenced = post.data.toolRefs.map((slug: string) => ({slug,name:tools.find((entry) => entry.slug === slug)?.name ?? slug.split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ')}));
+const { Content, headings } = await render(post);
+const picks = post.data.category === LAUNCH_WEEKLY_CATEGORY
+  ? headings.filter(h => h.depth === 2 && /^\d+\.\s/.test(h.text)).slice(0, 5)
+  : [];
+const referenced = referencedTools(post);
+const linkedSources = post.data.sources.filter(source => !source.retired);
+const articleData = blogPosting({ ...post, data: { ...post.data, sources: linkedSources } }, `/blog/${post.id}`);
 const pubDate = post.data.pubDate.toISOString().slice(0, 10);
 const updated = post.data.updatedDate ? post.data.updatedDate.toISOString().slice(0, 10) : null;
-const path = `/blog/${post.id}`;
 const trail = [
   { name: 'Home', path: '/' },
   { name: 'Blog', path: '/blog' },
@@ -34,7 +41,7 @@ const trail = [
   type="article"
   publishedTime={post.data.pubDate.toISOString()}
   modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
-  jsonLd={[blogPosting(post, path), breadcrumbData(trail)]}
+  jsonLd={[articleData, breadcrumbData(trail)]}
 >
   <Breadcrumbs {trail} />
   <article class="split">
@@ -49,6 +56,14 @@ const trail = [
         {updated && <span>Updated <time datetime={updated!}>{updated}</time></span>}
         {referenced.length > 1 && <span>Projects referenced <span>{referenced.length}</span></span>}
       </p>
+      {post.data.archiveNote && (
+        <p class="notice"><strong>Archive.</strong> {post.data.archiveNote} <a href="/new">Browse current listings</a>.</p>
+      )}
+      {picks.length > 0 && (
+        <nav aria-label="Jump to an editorial pick" class="meta-row">
+          {picks.map((heading, index) => <a href={`#${heading.slug}`}>{referenced[index].name}</a>)}
+        </nav>
+      )}
       <Content />
     </div>
     <div class="aside-sticky">
@@ -65,7 +80,9 @@ const trail = [
             <ul style="font-size:.86rem;padding-left:1.1rem;margin:0">
               {post.data.sources.map((source) => (
                 <li>
-                  <a href={source.url} target="_blank" rel="noopener">{source.title}</a>
+                  {source.retired
+                    ? <span>{source.title} · offline</span>
+                    : <a href={source.url} target="_blank" rel="noopener">{source.title}</a>}
                   <span style="color:var(--muted)"> · {source.observedAt}</span>
                 </li>
               ))}

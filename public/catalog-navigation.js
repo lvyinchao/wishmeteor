@@ -16,11 +16,20 @@ export function catalogFormParams(url,entries) {
 }
 
 /** Keep the head consistent with the server URL after an in-page list navigation. */
-export function updateCatalogMetadata(document,pageUrl,itemList) {
+export function updateCatalogMetadata(document,pageUrl,itemList,pageTitle) {
  // The server supplies the site's canonical origin, including on aliases/previews.
- const canonical=new URL(itemList.url).href;
+ const canonical=itemList.url;
  document.querySelector('link[rel="canonical"]')?.setAttribute('href',canonical);
  document.querySelector('meta[property="og:url"]')?.setAttribute('content',canonical);
+ if(pageTitle){
+  document.title=pageTitle;
+  for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])document.querySelector(selector)?.setAttribute('content',pageTitle);
+  let robots=document.querySelector('meta[name="robots"]');
+  if(new URL(canonical).search){
+   if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots);}
+   robots.content='noindex,follow';
+  }else robots?.remove();
+ }
  for(const script of document.querySelectorAll('script[type="application/ld+json"]')) {
   try {if(JSON.parse(script.textContent)['@type']==='ItemList')script.textContent=JSON.stringify(itemList);}catch{}
  }

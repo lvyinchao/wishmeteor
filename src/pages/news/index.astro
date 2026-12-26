@@ -6,13 +6,17 @@ import { SITE } from '../../lib/site.ts';
 const news = [...entries].sort((a,b)=>b.date.localeCompare(a.date));
 const reviewedAt = news.map(item=>item.reviewedAt).sort().at(-1);
 ---
-<Base title={`News — AI releases, research and open source | ${SITE.name}`} description="A considered selection of AI releases, research and open-source announcements. Read a short summary, see the original publication date, and follow the source.">
-  <Breadcrumbs trail={[{name:'Home',path:'/'},{name:'News'}]} />
+<Base title={`News archive — AI releases, research and open source | ${SITE.name}`} description="A considered selection of AI releases, research and open-source announcements. Read a short summary, see the original publication date, and follow the source.">
+  <Breadcrumbs trail={[{name:'Home',path:'/'},{name:'News archive'}]} />
   <div class="page-head">
-    <p class="eyebrow">Signals from the wider AI world</p>
-    <h1>News</h1>
-    <p class="lede">A few developments worth a closer look, with the date and the original source always in view.</p>
-    <p class="section-intro">Selection reviewed {reviewedAt} · Looking for our own stories? <a href="/blog">Read the Blog ↗</a></p>
+    <p class="eyebrow">Past announcements</p>
+    <h1>News archive</h1>
+    <p class="lede">This collection of research, releases and open-source announcements was last reviewed on <time datetime={reviewedAt}>{reviewedAt}</time>.</p>
+    <p class="hero-cta">
+      <a class="btn btn-primary" href="/blog/launch-weekly">Read Launch Weekly</a>
+      <a class="btn btn-ghost" href="/new">Browse new listings</a>
+    </p>
+    <p>Find project reviews and more stories on the <a href="/blog">blog</a>.</p>
   </div>
   <section class="news-list" aria-label="AI news">
     {news.map(item=>(

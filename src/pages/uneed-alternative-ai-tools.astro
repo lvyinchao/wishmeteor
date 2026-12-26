@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Uneed Alternative for AI Tools: What Stays Listed? | ${SITE.name}`;
-const description = `Compare Uneed’s launch dates and upvote thresholds with a free, human-reviewed ${SITE.name} listing for indie AI tools. See what stays published after launch day.`;
+const description = `Compare Uneed’s launch dates and upvote thresholds with a free ${SITE.name} listing for indie AI tools. See what stays published after launch day.`;
 const faqs = [
   {
     q: 'What if I was already in Uneed’s line before the September 2026 reopening?',
@@ -40,7 +41,7 @@ const faqs = [
     <h1>A Uneed alternative for AI tools</h1>
     <p class="lede">
       Choose Uneed.best if you want a scheduled launch day and rolling leaderboards. You can wait for a free date
-      or pay to go sooner. Choose {SITE.name} if you want a free, human-reviewed listing for your indie AI tool.
+      or pay to go sooner. Choose {SITE.name} if you want a free listing for your indie AI tool.
       Once approved, it can stay in the directory without a launch-day upvote score.
     </p>
   </div>
@@ -102,10 +103,9 @@ const faqs = [
 
     <h2>What a free WishMeteor listing covers</h2>
     <p>
-      A person reviews ordinary submissions. Submission, review and listing are free, but approval is not guaranteed.
+      Ordinary submissions go through review. Submission, review and listing are free, but approval is not guaranteed.
       There is no paid placement or upgrade, and you don’t need to link back. The optional badge has no effect on review.
-      At most {SITE.perRoundCap} ordinary entries go live per review round and {SITE.dailyLaunchCap} per day.
-      Verified accounts authorized for automatic publication can publish outside those limits; entering their email
+      {publicationLimits} Entering their email
       address alone does not grant that permission.
     </p>
     <p>

@@ -3,20 +3,24 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { CATEGORY_NAMES } from '../lib/tool-schema.ts';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const categories=Object.entries(CATEGORY_NAMES).map(([id,name])=>({id,name}));
-const title = `Share your AI product wish | ${SITE.name}`;
-const description = `Bring your AI product into the WishMeteor sky. Share what you are building, receive a personal blessing, and let the community help your launch shine.`;
+const title = `Submit your AI tool | ${SITE.name}`;
+const description = `Submit a product to WishMeteor for free. Include a public homepage and screenshot, share a wish and track your submission by email or in your account.`;
 ---
 
 <Base title={title} description={description}>
-  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Make a wish' }]} />
+  <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Submit your AI tool' }]} />
   <div class="page-head">
-    <p class="eyebrow">Free, forever</p>
-    <h1>Make a wish</h1>
+    <p class="eyebrow">Free submission</p>
+    <h1>Submit your AI tool</h1>
     <p class="lede">
-      Tell us what you are building and why it matters to you. If your wish clears review, we will give it a place in the sky
-      and send a personal blessing to your inbox, along with a card you can share.
+      Share a public homepage and a product screenshot. You can include a wish for your project.
+      If approved, you can share your listing and blessing card.
+    </p>
+    <p data-guest-guidance class="section-intro">
+      Submit as a guest for email updates or <a href="/account?intent=submit">sign in before filling out the form</a> to track review in your account.
     </p>
   </div>
 
@@ -42,7 +46,7 @@ const description = `Bring your AI product into the WishMeteor sky. Share what y
         </div>
         <p data-submission-policy class="notice" hidden role="status"></p>
         <div>
-          <label for="email">Email for your blessing</label>
+          <label for="email">Email for your receipt and review updates</label>
           <input id="email" name="email" type="email" data-submit-email required placeholder="you@yourproduct.com" />
           <p class="hint">
             Used for receipt, review and essential service messages, including your blessing and card. Never published or added to a marketing list. Request removal through support.
@@ -57,7 +61,7 @@ const description = `Bring your AI product into the WishMeteor sky. Share what y
         <div>
           <label for="notes">What it does, in your own words</label>
           <textarea id="notes" name="notes" rows="5" maxlength="600" placeholder="Who is it for, and what does it make possible?"></textarea>
-          <p class="hint" data-description-hint>Write from the heart. Tell us what led you to build it and the people you hope it will help.</p>
+          <p class="hint" data-description-hint>Optional for ordinary submissions. Describe who uses the product, what they do with it and any limits.</p>
         </div>
         <div>
           <label for="make-a-wish">Make a wish <span class="hint">Optional</span></label>
@@ -74,20 +78,20 @@ const description = `Bring your AI product into the WishMeteor sky. Share what y
           </label>
         </div>
         <div>
-          <button class="btn btn-primary" type="submit">Send the wish</button>
+          <button class="btn btn-primary" type="submit">Submit for free</button>
         </div>
       </form>
     </div>
 
     <div class="aside-sticky">
       <section class="aside-box" aria-labelledby="rules">
-        <h2 id="rules">The rules, out loud</h2>
+        <h2 id="rules">Before you submit</h2>
         <ul style="padding-left:1.1rem;font-size:.92rem">
           <li>Include a real product screenshot with every submission.</li>
-          <li>Wishes go through review. Verified accounts authorized for automatic publication can publish directly without submission or daily publication limits.</li>
-          <li>Keep your product available and its description honest so its light stays clear.</li>
+          <li>Ordinary submissions go through review. {publicationLimits}</li>
+          <li>Use a working homepage and describe what the product can do today.</li>
           <li>There is no fee, upgrade, or reciprocity requirement.</li>
-          <li>Not accepted: casinos, crypto giveaways, cloned wrappers, link farms, anything that requires a login to evaluate.</li>
+          <li>We decline casinos, crypto giveaways, cloned wrappers, link farms and products that require a login to evaluate.</li>
         </ul>
         <p style="font-size:.9rem;margin-bottom:0">
           Read the <a href="/submit-ai-tool">free submission guide</a> for what to prepare, or the <a href="/dofollow-policy">link policy</a> for the full rules.
@@ -105,9 +109,9 @@ const description = `Bring your AI product into the WishMeteor sky. Share what y
     'screenshot-invalid': 'Choose a valid PNG, JPEG or WebP product screenshot.',
     'screenshot-too-large': 'The screenshot must be no larger than 5 MB.',
     'description-required': 'For automatic publication, describe your product in 300–600 characters so its listing is complete.',
-    queued: 'Your wish found its way to us. We will review it with care and send a note when it is ready to shine.',
+    queued: 'Your submission is pending review. Watch your inbox for updates.',
     duplicate: 'That project is already published or already in the queue. One wish per product, please.',
-    throttled: 'We have received a few wishes from this address recently. Please give the sky a little time, then try again.',
+    throttled: 'We have received several submissions from this address. Please try again later.',
     rejected: 'This submission did not pass validation. Check the required fields, public homepage URL and ownership declaration.',
     'queued-email-failed': 'Your wish was saved and is pending review, but we could not send the confirmation email.',
     'queued-support-email-failed': 'Your wish was saved, but our team could not be notified automatically. Please email support@wishmeteor.net with your product link.',
@@ -143,6 +147,7 @@ const description = `Bring your AI product into the WishMeteor sky. Share what y
   fetch('/api/auth/me', { credentials: 'same-origin' })
     .then((response) => response.ok ? response.json() as Promise<{ account?: { email?: string; submissionPolicy?: { automaticApproval?: boolean } } | null }> : null)
     .then((result) => {
+      if (result?.account) document.querySelector('[data-guest-guidance]')?.remove();
       if (submitEmail && !submitEmail.value && result?.account?.email) submitEmail.value = result.account.email;
       if(result?.account?.submissionPolicy?.automaticApproval){
         const policy=document.querySelector<HTMLElement>('[data-submission-policy]'),notes=document.querySelector<HTMLTextAreaElement>('#notes'),hint=document.querySelector<HTMLElement>('[data-description-hint]');

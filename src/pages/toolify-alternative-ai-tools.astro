@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Toolify Alternative for Independent AI Tools | ${SITE.name}`;
-const description = `Browse independent AI products on ${SITE.name}, a free Toolify.ai alternative. See what a listing tells you and how to submit your own tool for human review.`;
+const description = `Browse independent AI products on ${SITE.name}, a free Toolify.ai alternative. See what a listing tells you and how to submit your own tool for review.`;
 const faqs = [
   {
     q: 'What does a free listing cover?',
@@ -13,7 +14,7 @@ const faqs = [
   },
   {
     q: 'Can I reserve a date for my launch?',
-    a: `Ordinary submissions have no guaranteed approval or publication date. At most ${SITE.perRoundCap} ordinary entries go live per review round and ${SITE.dailyLaunchCap} per day. There is no paid placement or priority review fee.`,
+    a: `Ordinary submissions have no guaranteed approval or publication date. ${publicationLimits} There is no paid placement or priority review fee.`,
   },
   {
     q: 'What if my pricing or product changes after publication?',
@@ -41,7 +42,7 @@ const faqs = [
     <p class="lede">
       {SITE.name} is a free directory for people building and using independent AI products.
       If you want a smaller collection to explore, you can browse approved projects without an account.
-      If you make a tool, you can submit it for human review.
+      If you make a tool, you can submit it for review.
     </p>
   </div>
 
@@ -59,8 +60,7 @@ const faqs = [
     </p>
     <p>
       If you want a Toolify.ai alternative where you can read about an individual builder’s work,
-      start with the <a href="/indie-ai-tools-directory">indie AI tools directory</a>. An editor checks what each
-      project found through research can do before we write its listing from scratch.
+      start with the <a href="/indie-ai-tools-directory">indie AI tools directory</a>. Listings describe the product and link to its official website.
       The <a href="/about">editorial policy</a> explains how projects get selected.
     </p>
 

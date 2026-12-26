@@ -5,7 +5,9 @@ description: "Today's GitHub Trending: AI agent auditing, autonomous pentesting,
 pubDate: 2026-10-15
 category: "agents-automation"
 tags: [github-trending, open-source, ai-agents, agent-evaluation, developer-tools]
-toolRefs: [claude-code, cursor, cline, elevenlabs]
+updatedDate: 2026-12-26
+archiveNote: "This daily snapshot records GitHub activity on the publication date. Use the repository links below to check current releases and project status."
+toolRefs: []
 sources:
   - { url: "https://github.com/trending", title: "GitHub Trending (daily: all languages, TypeScript, Python)", observedAt: "2026-10-15" }
   - { url: "https://github.com/ifixai-ai/iFixAi", title: "ifixai-ai/iFixAi", observedAt: "2026-10-15" }

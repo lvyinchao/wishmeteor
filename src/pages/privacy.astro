@@ -4,14 +4,14 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../lib/site.ts';
 
 const title = `Privacy — what ${SITE.name} keeps`;
-const description = `What ${SITE.name} stores when you share a wish or light a star, and how that information is used.`;
+const description = `How ${SITE.name} handles browsing activity, saved projects, account information and submissions.`;
 ---
 
 <Base title={title} description={description}>
   <Breadcrumbs trail={[{ name: 'Home', path: '/' }, { name: 'Privacy' }]} />
   <div class="page-head">
     <h1>Privacy</h1>
-    <p class="lede">Short, because the site is short on excuses for collecting things.</p>
+    <p class="lede">What we keep when you browse, save or submit a tool, and how to request removal.</p>
   </div>
 
   <article class="prose">
@@ -30,14 +30,24 @@ const description = `What ${SITE.name} stores when you share a wish or light a s
     <h2>Community stars</h2>
     <p>The server issues an opaque HttpOnly browser cookie. We store its hash, expiry, project choices and vote dates for up to a year of browser identity validity. It is separate from your account and submission email. One star per project is recorded for that identity; it does not identify one natural person. Issuance and voting are rate limited.</p>
     <h2>Saved and followed projects</h2>
-    <p>Saved projects and followed projects are associated with your account. Following a project enables essential email messages when its listing changes. You can stop following it from its project page. Correction requests and review decisions are kept with your account.</p>
+    <p>We keep saved and followed projects with your account. Saving a project does not subscribe you to email. When you confirm that you want to follow a project, you enable essential email updates about listing changes. You can unfollow it on its project page. Correction requests and review decisions are kept with your account.</p>
+
+    <h2>What your browser remembers</h2>
+    <p>Your browser keeps up to three comparison choices in the current tab. When you submit a tool, the tab records the time so we can count the response once within ten minutes.</p>
+    <p>If you create an account while saving, following or submitting a tool, we may store the action, the public listing identifier if applicable, and an expiry time in your browser’s local storage. This lets you return after opening an email verification link in another tab. The return is valid for 24 hours. We clear the record when used or on your next account visit after expiry. It contains no email address, password or verification token. Returning to a listing does not change your preferences.</p>
 
     <h2>Tracking, cookies and analytics</h2>
     <p>
-      When a GA4 measurement ID is configured, Google Analytics runs by default to measure site visits and page activity.
-      We do not send account fields, form contents or project prompts to Google Analytics. Analytics is configured with IP
-      anonymization and advertising signals disabled; the site does not use advertising tags or cross-site ad tracking.
-      Authentication uses a necessary, HttpOnly session cookie after you sign in.
+      When configured, Google Analytics runs by default on public pages. It uses browser and session identifiers to measure visits.
+      Our events can include the public listing, the type of page and where you clicked, such as a link to a tool’s official site.
+      We also measure comparisons, stars, saves, follows, card download clicks, shared links and submission responses.
+      Search events report a range for the number of results and the number of filters selected. We leave the search text out.
+    </p>
+    <p>
+      We send page paths without query strings, the referring site and recognized campaign labels in our analytics configuration.
+      We do not send account fields, form contents, wishes or project prompts to Google Analytics. Account, password reset and
+      administration pages do not load our analytics tag. Our tag requests IP anonymization and disables advertising signals.
+      The site does not use advertising tags or cross-site ad tracking.
     </p>
 
     <h2>Accounts</h2>
@@ -55,8 +65,8 @@ const description = `What ${SITE.name} stores when you share a wish or light a s
     <h2>Where it lives</h2>
     <p>
       Pages are served through Cloudflare. Submissions, accounts and sessions are stored in Cloudflare D1, and verification
-      messages are sent through Cloudflare Email Service. Google sign-in uses a signed identity token that WishMeteor verifies;
-      when GA4 is configured, page activity is sent to Google Analytics. Processing location and retention follow each provider's
+      messages are sent through Cloudflare Email Service. Google sign-in uses a signed identity token that WishMeteor verifies.
+      When GA4 is configured, page activity is sent to Google Analytics. Processing location and retention follow each provider's
       service settings and policies. The site is operated from the address on the <a href="/about">about page</a>.
     </p>
   </article>

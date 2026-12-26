@@ -1,32 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { sortNewest } from '../lib/catalog.mjs';
-import { loadPublicCatalog } from '../lib/public-content.ts';
-
-const { tools } = loadPublicCatalog();
-const picks = sortNewest(tools.filter((t) => t.status !== 'archived')).slice(0, 6);
 ---
-
-<Base title="Page not found" description="That page is no longer here. Browse the WishMeteor AI tools index or make a new wish instead." noindex>
+<Base title="Page not found" description="Find the latest tools or browse WishMeteor collections by task." noindex>
   <div class="page-head">
     <p class="eyebrow">404</p>
-    <h1>That link burned up on the way down.</h1>
-    <p class="lede">
-      The page you asked for is not here. If you followed a dead link from an entry, tell us and we will re-check it — that is
-      exactly the kind of thing the weekly sweep is supposed to catch.
+    <h1>We couldn’t find that page.</h1>
+    <p class="lede">The link may have changed, or the project may no longer be listed.</p>
+    <p class="hero-cta">
+      <a class="btn btn-primary" href="/new">Search tools</a>
+      <a class="btn btn-ghost" href="/collections">Browse collections</a>
     </p>
   </div>
-  <p class="hero-cta">
-    <a class="btn btn-primary" href="/submit">Make a wish</a>
-    <a class="btn btn-ghost" href="/new">Browse the index</a>
-  </p>
-  <section class="section" aria-labelledby="picks">
-    <div class="section-head">
-      <h2 id="picks">Recently indexed</h2>
-      <a href="/new">All new entries</a>
-    </div>
-    <ul>
-      {picks.map((entry) => <li><a href={`/tool/${entry.slug}`}>{entry.name}</a> — {entry.summary}</li>)}
-    </ul>
-  </section>
 </Base>

@@ -115,12 +115,16 @@ test('public ordering does not fall back to legacy indexes with misleading stati
  if(sqlite.prepare("SELECT name FROM sqlite_master WHERE name='sqlite_stat4'").get())sqlite.exec('DELETE FROM sqlite_stat4');
  sqlite.exec('ANALYZE sqlite_schema');
  const repo=new CatalogRepository(env.DB);
- for(const filters of [{},{category:'ai-coding'},{pricing:'free'},{origin:'submitted'},{category:'ai-chat',pricing:'paid',origin:'submitted',q:'complete'},{sort:'popular'},{sort:'popular',category:'ai-chat'}]) {
+ const search={category:'ai-chat',pricing:'paid',origin:'submitted',q:'complete'};
+ for(const filters of [{},{category:'ai-coding'},{pricing:'free'},{origin:'submitted'},search,{...search,sort:'newest'},{...search,sort:'popular'},{sort:'popular'},{sort:'popular',category:'ai-chat'}]) {
   const page=await repo.list({...filters,limit:5});assert.equal(page.tools.length,5);
   const next=await repo.list({...filters,limit:5,cursor:page.nextCursor});assert.equal(next.tools.length,5);assert.ok(next.tools.every(t=>!page.tools.some(p=>p.slug===t.slug)));
   for(const t of [...page.tools,...next.tools]){if(filters.category)assert.equal(t.category,filters.category);if(filters.pricing)assert.equal(t.pricing,filters.pricing);if(filters.origin)assert.equal(t.origin,filters.origin);}
   for(const query of env.DB.queries.filter(x=>x.sql.includes('LIMIT ? OFFSET ?'))) {
-   const plan=sqlite.prepare('EXPLAIN QUERY PLAN '+query.sql).all(...query.values);assert.ok(!plan.some(x=>x.detail.includes('USE TEMP B-TREE')),JSON.stringify({filters,plan}));
+   const plan=sqlite.prepare('EXPLAIN QUERY PLAN '+query.sql).all(...query.values);
+   assert.ok(plan.some(x=>x.detail.includes('INDEX public_')),JSON.stringify({filters,plan}));
+   // Only the query-dependent relevance score requires a temporary sort.
+   if(!filters.q||filters.sort)assert.ok(!plan.some(x=>x.detail.includes('USE TEMP B-TREE')),JSON.stringify({filters,plan}));
   }
   env.DB.queries.length=0;
  }

@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { SITE } from '../lib/site.ts';
+import { publicationLimits } from './_publication.ts';
 
 const title = `Fazier Alternative for AI Tools: List Without a Badge | ${SITE.name}`;
-const description = `Fazier asks free submitters to link back. Compare its launch dates and homepage features with a free, human-reviewed ${SITE.name} listing for indie AI tools.`;
+const description = `Fazier asks free submitters to link back. Compare its launch dates and homepage features with a free ${SITE.name} listing for indie AI tools.`;
 const faqs = [
   {
     q: 'Does “no backlink required” mean Fazier gives me a backlink?',
@@ -41,7 +42,7 @@ const faqs = [
     <p class="lede">
       Launching this week? Fazier’s paid Lite plan lets you choose a day for a homepage feature. Its free Basic
       plan requires a link back from your homepage or footer and features only selected products. Choose {SITE.name}
-      if you want a free, human-reviewed directory listing for your indie AI tool. After approval, it can stay in
+      if you want a free directory listing for your indie AI tool. After approval, it can stay in
       the directory without a reciprocal link or badge.
     </p>
   </div>
@@ -93,10 +94,8 @@ const faqs = [
     <h2>What a free WishMeteor listing covers</h2>
     <p>
       Submission, review and listing are free. You can’t buy placement or faster review, and the optional badge
-      has no effect on approval. A person reviews ordinary submissions. At most {SITE.perRoundCap} ordinary entries
-      go live per review round and {SITE.dailyLaunchCap} per day. Verified accounts authorized for automatic
-      publication can publish directly outside those limits; entering an authorized account’s email alone does not
-      grant that permission.
+      has no effect on approval. Ordinary submissions go through review. {publicationLimits}
+      Entering an authorized account’s email alone does not grant that permission.
     </p>
     <p>
       The <a href="/submit-ai-tool">submission guide</a> asks for your public homepage, not an affiliate link, and a

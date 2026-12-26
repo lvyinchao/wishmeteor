@@ -1,7 +1,9 @@
+import { SITE } from '../src/lib/site.ts';
+import { collections,collectionLinks,reading,sampleCheck,type Collection } from './collections.ts';
 import { publicDocument } from '../src/lib/public-shell.ts';
 import { escapeHtml as e } from '../src/lib/html.ts';
 import { CATEGORY_NAMES,PRICING,PRICING_LABELS,SLUG_RE,type Tool,type ToolSummary } from '../src/lib/tool-schema.ts';
-import { outboundRel,isDofollow,linkPolicyMessage } from '../src/lib/link-policy.ts';
+import { outboundRel,linkPolicyMessage } from '../src/lib/link-policy.ts';
 import { productCoverSources,productCoverLabel } from '../src/lib/product-covers.ts';
 import { itemList,softwareApplication,website } from '../src/lib/jsonld.ts';
 import { CatalogRepository,type CatalogFilters,type CatalogPage } from './catalog.ts';
@@ -11,68 +13,255 @@ import { urlset,sitemapIndex,SITEMAP_PAGES,SITEMAP_TOOL_LIMIT,sitemapDate } from
 import { directoryPageUrl,isDirectoryPath } from '../src/lib/directory-url.ts';
 
 export function filtersFrom(url:URL):CatalogFilters {
-  const p=url.searchParams,sort=p.get('sort') ?? 'newest',pricing=p.get('pricing') ?? '',origin=p.get('origin') ?? '';
+  const p=url.searchParams,sort=p.get('sort') || undefined,pricing=p.get('pricing') ?? '',origin=p.get('origin') ?? '';
   let category=p.get('category') ?? '';
   const route=/^\/category\/([a-z0-9-]+)/.exec(url.pathname);if(route)category=route[1];
   if(category&&category!=='all'&&!Object.hasOwn(CATEGORY_NAMES,category))throw new HttpError('unknown-category',404);
   if(pricing&&pricing!=='all'&&!PRICING.includes(pricing as typeof PRICING[number]))throw new HttpError('invalid-pricing');
   if(origin&&!['all','submitted','curated'].includes(origin))throw new HttpError('invalid-origin');
-  if(!['newest','popular'].includes(sort))throw new HttpError('invalid-sort');
+  if(sort&&!['newest','popular'].includes(sort))throw new HttpError('invalid-sort');
   const routePage=/\/(\d+)\/?$/.exec(url.pathname),page=Number(p.get('page') ?? routePage?.[1] ?? 1);
   if(!Number.isSafeInteger(page)||page<1||page>100_000)throw new HttpError('invalid-page');
   const limit=Number(p.get('limit') ?? 12);if(!Number.isSafeInteger(limit)||limit<1||limit>48)throw new HttpError('invalid-limit');
-  return {q:p.get('q') ?? '',category,pricing,origin,sort:sort as 'newest'|'popular',page,limit,cursor:p.get('cursor') ?? undefined};
+  return {q:p.get('q') ?? '',category,pricing,origin,sort:sort as CatalogFilters['sort'],page,limit,cursor:p.get('cursor') ?? undefined};
 }
 export function directoryRedirect(url:URL):Response|null {
   if(!isDirectoryPath(url.pathname))return null;
   const filters=filtersFrom(url),target=directoryPageUrl(url,filters.page ?? 1);
   // Leave query-only changes alone; normalize aliases, page parameters and trailing slashes in one hop.
-  if(target.pathname===url.pathname&&!url.searchParams.has('page'))return null;
-  // Redirects preserve caller parameters (including tracking); only page moves into the path.
-  target.search=url.search;target.searchParams.delete('page');
+  if(target.pathname===url.pathname&&!url.searchParams.has('page')&&!url.searchParams.has('category'))return null;
+  // Preserve tracking and search parameters when normalizing category and page aliases.
+  target.search=url.search;target.searchParams.delete('page');target.searchParams.delete('category');
   return new Response(null,{status:308,headers:{location:target.pathname+target.search}});
 }
 const opt=(value:string,label:string,selected:string)=>`<option value="${e(value)}"${value===selected?' selected':''}>${e(label)}</option>`;
 function preview(tool:Tool|ToolSummary,eager=false):string {
   const image=tool.coverImage ?? `/tool-previews/${tool.slug}.jpg`;
   const uploaded=image.startsWith('/api/product-screenshots/'),source=uploaded?undefined:productCoverSources[tool.slug];
-  return `<picture${source||uploaded?' class="product-interface-cover"':''}>${uploaded?'':`<source srcset="${e(image.replace(/\.jpg$/,'.webp'))}" type="image/webp">`}<img src="${e(image)}" alt="${uploaded?'Submitted product screenshot':source?e(productCoverLabel(source)): 'Product cover'} for ${e(tool.name)}" width="640" height="400" loading="${eager?'eager':'lazy'}" decoding="async" data-preview></picture>`;
+  const sizes=eager?'(max-width: 760px) 95vw, 540px':'(max-width: 660px) 92vw, (max-width: 1000px) 46vw, 390px';
+  const responsive=uploaded
+    ? `<source srcset="${e(image)}?w=320 320w, ${e(image)}?w=640 640w" sizes="${sizes}">`
+    : `<source srcset="${e(image.replace(/\.jpg$/,'.webp'))}" type="image/webp">`;
+  const label=uploaded?'Submitted product screenshot':source?productCoverLabel(source):'Product cover';
+  return `<picture${source||uploaded?' class="product-interface-cover"':''}>${responsive}<img src="${e(image)}" alt="${e(label)} for ${e(tool.name)}" width="640" height="400" loading="${eager?'eager':'lazy'}" decoding="async" data-preview></picture>`;
 }
-export function productCard(tool:ToolSummary):string {
-  return `<article class="card tool-showcase-card" data-catalog-item data-slug="${tool.slug}"><a class="tool-showcase-card__preview" href="/tool/${tool.slug}">${preview(tool)}</a><div class="tool-showcase-card__content"><h3><a class="card-title" href="/tool/${tool.slug}">${e(tool.name)}</a></h3><p>${e(tool.wish?.makerWish || tool.summary)}</p><div class="card-meta"><a class="pill" href="/category/${tool.category}">${e(CATEGORY_NAMES[tool.category] ?? tool.category)}</a><span class="pill">${e(PRICING_LABELS[tool.pricing])}</span><a class="pill" href="${e(tool.url)}" rel="${outboundRel(tool)}" target="_blank" data-outbound>Visit project ↗</a></div><div class="product-actions"><button class="star-vote" type="button" data-star-button aria-label="Light a star for ${e(tool.name)}" aria-pressed="false"><span class="star-vote__icon" aria-hidden="true">✦</span><span data-star-count>${tool.stars}</span><span data-star-label>Light a star</span></button><button class="btn btn-quiet" type="button" data-compare="${tool.slug}" aria-pressed="false">Compare</button></div></div></article>`;
+
+export function productCard(tool:ToolSummary,placement:'catalog'|'related'='catalog'):string {
+  return `<article class="card tool-showcase-card" data-catalog-item data-slug="${tool.slug}">
+    <a class="tool-showcase-card__preview" href="/tool/${tool.slug}">${preview(tool)}</a>
+    <div class="tool-showcase-card__content">
+      <h3><a class="card-title" href="/tool/${tool.slug}">${e(tool.name)}</a></h3>
+      <p>${e(tool.summary)}</p>
+      <div class="card-meta">
+        <a class="pill" href="/category/${tool.category}">${e(CATEGORY_NAMES[tool.category] ?? tool.category)}</a>
+        <span class="pill">${e(PRICING_LABELS[tool.pricing])}</span>
+      </div>
+      <div class="product-actions">
+        ${visit(tool,placement)}
+        <button class="btn btn-quiet" type="button" data-compare="${tool.slug}" aria-pressed="false">Compare</button>
+        <button class="star-vote" type="button" data-star-button aria-label="Light a star for ${e(tool.name)}" aria-pressed="false">
+          <span class="star-vote__icon" aria-hidden="true">✦</span><span data-star-count>${tool.stars}</span><span data-star-label>Light a star</span>
+        </button>
+      </div>
+    </div>
+  </article>`;
 }
 export function pageLinks(url:URL,page:CatalogPage):string {
   const link=(n:number,label:string)=>{const base=new URL(url);if(base.pathname==='/')base.pathname='/new';base.searchParams.delete('cursor');const u=directoryPageUrl(base,n);return `<a class="catalog-page" href="${e(u.pathname+u.search)}" data-page="${n}">${label}</a>`;};
   return `<nav class="catalog-pagination" aria-label="Product pages">${page.page>1?link(page.page-1,'← Previous'):''}<span>Page ${page.page} of ${Math.max(1,Math.ceil(page.total/page.limit))}</span>${page.page*page.limit<page.total?link(page.page+1,'Next →'):''}</nav>`;
 }
-const HERO=`<section class="wish-hero" aria-labelledby="hero-title"><div class="wish-hero__sky" aria-hidden="true"><span class="sky-orbit sky-orbit--outer"></span><span class="sky-orbit sky-orbit--inner"></span><span class="sky-moon"></span><span class="sky-star sky-star--one">✦</span><span class="sky-star sky-star--two">✧</span><span class="sky-star sky-star--three">✦</span><span class="sky-star sky-star--four">✧</span><span class="sky-trail"></span></div><div class="wish-hero__copy"><p class="eyebrow">A wishing well for people building AI</p><h1 id="hero-title">Every brave idea deserves a little starlight.</h1><p class="lede">Share what you are making. Meet kindred builders, find a spark, and help a launch rise.</p><div class="hero-cta"><a class="btn btn-primary" href="#wish-wall">Explore Wish Sky ↓</a><a class="btn btn-ghost" href="/submit">Share a wish ↗</a></div></div><div class="wish-hero__caption" aria-hidden="true"><span>WISHES IN MOTION</span><span>✦</span><span>MADE WITH HOPE</span></div></section>`;
+const SKY=`<div class="wish-hero__sky" aria-hidden="true"><span class="sky-orbit sky-orbit--outer"></span><span class="sky-orbit sky-orbit--inner"></span><span class="sky-moon"></span><span class="sky-star sky-star--one">✦</span><span class="sky-star sky-star--two">✧</span><span class="sky-star sky-star--three">✦</span><span class="sky-star sky-star--four">✧</span><span class="sky-trail"></span></div>`;
+function directoryTitle(filters:CatalogFilters,page:number,home=false) {
+  const category=filters.category&&filters.category!=='all'?CATEGORY_NAMES[filters.category]:'';
+  const heading=filters.q?.trim()?(category?`Search in ${category}`:'Search results'):(category?`${category} tools`:'Explore tools');
+  const pageTitle=home?'WishMeteor — Find and compare AI tools':`${heading}${page>1?` · Page ${page}`:''} — WishMeteor`;
+  return {heading,pageTitle};
+}
+
 async function directory(request:Request,env:Env,repo:CatalogRepository):Promise<Response> {
   const url=new URL(request.url),filters=filtersFrom(url),page=await repo.list(filters);
   if(page.page>Math.max(1,Math.ceil(page.total/page.limit))){
     return html(publicDocument({title:'Directory page not found — WishMeteor',description:'This directory page does not exist.',path:'/404',noindex:true},
       '<section class="section"><h1>Directory page not found</h1><a href="/new">Browse projects</a></section>',env.GA_MEASUREMENT_ID),404);
   }
-  const categories=await repo.categories();
-  const home=url.pathname==='/',title=filters.category&&filters.category!=='all'?`${CATEGORY_NAMES[filters.category]} projects`:'A project worth a little starlight';
-  const body=`${home?HERO:''}<section class="section catalog-section wish-sky-catalog" id="wish-wall" aria-labelledby="catalog-title" data-catalog><div class="section-head"><div><p class="eyebrow">A little light goes a long way</p><${home?'h2':'h1'} id="catalog-title">${e(title)}</${home?'h2':'h1'}><p class="section-intro">Explore approved projects, find a spark, and light a star.</p></div></div><form class="catalog-controls" method="get" data-catalog-form><label class="catalog-search" for="catalog-search"><span aria-hidden="true">⌕</span><input id="catalog-search" name="q" type="search" value="${e(filters.q)}" maxlength="120" aria-label="Search projects" placeholder="Search name, keyword or description" autocomplete="off"><kbd>⌘ K</kbd></label><div class="catalog-selects"><label>Category<select name="category">${opt('','All categories',filters.category ?? '')}${categories.map(c=>opt(c.id,`${c.name} (${c.count})`,filters.category ?? '')).join('')}</select></label><label>Pricing<select name="pricing">${opt('','Any pricing',filters.pricing ?? '')}${PRICING.map(p=>opt(p,PRICING_LABELS[p],filters.pricing ?? '')).join('')}</select></label><label>Order<select name="sort">${opt('newest','Newest first',filters.sort ?? '')}${opt('popular','Most starred',filters.sort ?? '')}</select></label><label>Source<select name="origin">${opt('','All projects',filters.origin ?? '')}${opt('submitted','Maker submissions',filters.origin ?? '')}${opt('curated','Editorial picks',filters.origin ?? '')}</select></label><button class="btn btn-quiet" type="submit">Apply filters</button></div></form><p class="catalog-results" data-catalog-results role="status" aria-live="polite">${page.total} projects · ${page.limit} per page</p><div class="grid grid-cards" id="catalog-grid" data-catalog-grid>${page.tools.map(productCard).join('')}</div><p class="catalog-empty" data-catalog-empty${page.tools.length?' hidden':''}>No projects match these filters. Try another keyword or category.</p><div data-catalog-pagination>${pageLinks(url,page)}</div><p class="wish-wall__note" data-star-status role="status" aria-live="polite">One encouragement per project for this browser identity. Browser stars are not a count of people.</p></section><section class="closing-wish"><span class="closing-wish__spark" aria-hidden="true">✦</span><div><h2>What are you hoping to bring to life?</h2><p>Put your idea beneath this sky. Let the next chapter begin with a wish.</p></div><a class="btn btn-primary" href="/submit">Plant a wish ↗</a></section>`;
+  const home=url.pathname==='/';
+  const [categories,groups]=await Promise.all([repo.categories(),home?collections(repo):[]]);
   const pageUrl=directoryPageUrl(url,page.page),canonical=pageUrl.pathname+pageUrl.search;
-  return html(publicDocument({title:home?'WishMeteor — a wishing well for AI builders':`${title} — WishMeteor`,description:'Discover approved projects, compare ideas and encourage launches with browser stars.',path:canonical,jsonLd:[itemList(page.tools,canonical,title),...(home?[website('/')]:[])]},body,env.GA_MEASUREMENT_ID));
+  const {heading,pageTitle}=directoryTitle(filters,page.page,home&&!pageUrl.search);
+  const count=[filters.category,filters.pricing,filters.sort,filters.origin].filter(f=>f&&f!=='all').length;
+  const search=`<div class="search-row">
+    <label class="catalog-search" for="catalog-search">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="catalog-search" name="q" type="search" value="${e(filters.q)}" maxlength="120" aria-label="Search tools by name, task or domain" placeholder="Name, task or domain" autocomplete="off">
+      <kbd>⌘ K</kbd>
+    </label>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </div>`;
+  const body=`<div class="catalog-section" id="wish-wall" data-catalog${home?' data-home':''}>
+    <form class="catalog-controls" method="get" action="/new" data-catalog-form>
+      ${home?`<section class="wish-hero" aria-labelledby="hero-title">
+        ${SKY}
+        <div class="wish-hero__copy">
+          <h1 id="hero-title">Find the right AI tool<br><em>for your next project.</em></h1>
+          ${search}
+          ${collectionLinks(groups)}
+        </div>
+      </section>`:search}
+      <div class="catalog-toolbar">
+        <div class="catalog-heading">
+          <${home?'h2':'h1'} id="catalog-title">${e(heading)}</${home?'h2':'h1'}>
+          <p class="catalog-results" data-catalog-results data-total="${page.total}" role="status" aria-live="polite">${page.total.toLocaleString('en-US')} ${page.total===1?'tool':'tools'}</p>
+        </div>
+        <details data-catalog-filters${count?' open':''}>
+          <summary>Filters <span data-filter-count>${count||''}</span></summary>
+          <div class="catalog-selects">
+            <label>Category<select name="category">${opt('','All categories',filters.category ?? '')}${categories.map(c=>opt(c.id,`${c.name} (${c.count})`,filters.category ?? '')).join('')}</select></label>
+            <label>Pricing<select name="pricing">${opt('','Any pricing',filters.pricing ?? '')}${PRICING.map(p=>opt(p,PRICING_LABELS[p],filters.pricing ?? '')).join('')}</select></label>
+            <label>Order<select name="sort">${opt('','Best match',filters.sort ?? '')}${opt('newest','Newest first',filters.sort ?? '')}${opt('popular','Most starred',filters.sort ?? '')}</select></label>
+            <label>Source<select name="origin">${opt('','All sources',filters.origin ?? '')}${opt('submitted','Maker submissions',filters.origin ?? '')}${opt('curated','Editorial picks',filters.origin ?? '')}</select></label>
+            <div class="filter-actions"><a href="/new" data-catalog-search-clear>Reset</a><button class="btn btn-quiet" type="submit">Apply</button></div>
+          </div>
+        </details>
+      </div>
+    </form>
+    <div class="grid grid-cards" id="catalog-grid" data-catalog-grid>${page.tools.map(tool=>productCard(tool)).join('')}</div>
+    <p class="catalog-empty" data-catalog-empty${page.tools.length?' hidden':''}>No tools found. Try a shorter name or <a href="/new" data-catalog-search-clear>clear the filters</a>.</p>
+    <div data-catalog-pagination>${pageLinks(url,page)}</div>
+    <p class="wish-wall__note" data-star-status role="status" aria-live="polite">Light a star to encourage a maker. Each browser can add one star per tool.</p>
+  </div>
+  <section class="closing-wish"><span class="closing-wish__spark" aria-hidden="true">✦</span>
+    <div><h2>Building something?</h2><p>Share your tool with readers and make a wish for its launch.</p></div>
+    <a class="btn btn-primary" href="/submit">Submit a tool ↗</a>
+  </section>`;
+  return html(publicDocument({
+    title:pageTitle,description:home?SITE.description:`${heading} on WishMeteor. Compare features, pricing and sources, then visit the official site.`,
+    path:canonical,noindex:!!pageUrl.search,privatePage:false,
+    jsonLd:[itemList(page.tools,canonical,heading),...(home?[website('/')]:[])],
+  },body,env.GA_MEASUREMENT_ID));
+}
+
+function visit(tool:Tool|ToolSummary,placement:string,task=''):string {
+  return `<a class="btn btn-primary" aria-label="Visit ${e(tool.name)} official site" href="${e(tool.url)}" rel="${outboundRel(tool)}" target="_blank" data-outbound data-slug="${tool.slug}" data-placement="${placement}"${task?` data-task="${e(task)}"`:''}>${placement==='catalog'||placement==='related'?'Visit':'Visit official site'} ↗</a>`;
+}
+
+function comparisonLink(group:Collection):string {
+  return group.slugs.length>1?`<a class="btn btn-ghost" href="/compare?slugs=${group.slugs.slice(0,3).join(',')}&amp;task=${e(group.slug)}">Compare ${group.slugs.length>3?'first ':''}${Math.min(group.slugs.length,3)} tools →</a>`:'';
+}
+
+async function collectionPage(env:Env,repo:CatalogRepository,path:string):Promise<Response> {
+  const groups=await collections(repo);
+  if(path==='/collections'){
+    const cards=groups.map((group,i)=>`<article class="card collection">
+      <p class="eyebrow">${String(i+1).padStart(2,'0')} / ${group.slugs.length} ${group.slugs.length===1?'tool':'tools'}</p>
+      <h2><a href="/collections/${group.slug}">${e(group.title)} →</a></h2><p>${e(group.description)}</p>
+      ${comparisonLink(group)}
+    </article>`).join('');
+    return html(publicDocument({title:'AI tool collections by task — WishMeteor',description:'Choose a workflow, check the inputs and compare tools side by side.',path},
+      `<div class="page-head"><p class="eyebrow">Collections</p><h1>What do you want to do?</h1><p class="lede">Choose a task to compare tools, pricing and source notes.</p></div>
+      <div class="grid grid-cards">${cards||'<p>Explore the <a href="/new">full directory</a> while we prepare more collections.</p>'}</div>`,env.GA_MEASUREMENT_ID));
+  }
+  const group=groups.find(g=>path==='/collections/'+g.slug);
+  if(!group)return notFound(env);
+  const tools=await repo.bySlugs(group.slugs);
+  if(!tools.length)return notFound(env);
+  const cards=tools.map(t=>`<article class="card collection" data-slug="${t.slug}" data-task="${group.slug}">
+    <a class="tool-showcase-card__preview" href="/tool/${t.slug}">${preview(t)}</a>
+    <h2><a href="/tool/${t.slug}">${e(t.name)}</a></h2>
+    <span class="pill">${e(PRICING_LABELS[t.pricing])}</span>
+    <p>${e(group.guide?.picks[t.slug] ?? t.summary)}</p>
+    ${reading(t.slug)}
+    <div class="collection-actions">${visit(t,'collection',group.slug)}<a href="/tool/${t.slug}">Details</a></div>
+  </article>`).join('');
+  const body=`<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/collections">Collections</a> / ${e(group.title)}</nav>
+    <div class="collection-head"><h1>${e(group.title)}</h1><p class="lede">${e(group.description)}</p>${comparisonLink(group)}</div>
+    <div class="grid grid-cards">${cards}</div>
+    ${sampleCheck(group)}
+    ${group.guide?`<section class="section"><h2>How to compare them</h2><p>${e(group.guide.check)}</p></section>`:''}
+    <p class="section-intro">Tool descriptions come from public listings. We label hands-on tests separately. Check current pricing and file limits on each official site.</p>`;
+  return html(publicDocument({title:group.title+' — WishMeteor',description:group.description,path,jsonLd:[itemList(tools,path,group.title)]},body,env.GA_MEASUREMENT_ID));
 }
 async function detail(env:Env,repo:CatalogRepository,slug:string):Promise<Response> {
   const tool=await repo.get(slug);if(!tool)return notFound(env);
-  const related=await repo.related(tool),version=encodeURIComponent(tool.contentVersion ?? tool.updatedAt ?? ''),image=`/tool/${tool.slug}/card.png?v=${version}`;
+  const [related,groups]=await Promise.all([repo.related(tool),collections(repo)]);
+  const version=encodeURIComponent(tool.contentVersion ?? tool.updatedAt ?? ''),image=`/tool/${tool.slug}/card.png?v=${version}`;
   const description=tool.description.split(/\n\s*\n/).map(p=>`<p>${e(p).replace(/\n/g,'<br>')}</p>`).join('');
   const submittedScreenshot=tool.coverImage?.startsWith('/api/product-screenshots/');
   const coverSource=submittedScreenshot?undefined:productCoverSources[tool.slug];
-  const coverCaption=submittedScreenshot?'<p class="product-cover-source">Submitted product screenshot</p>':coverSource?`<p class="product-cover-source">${e(productCoverLabel(coverSource))} · <a href="${e(coverSource.sourcePage)}" target="_blank" rel="${coverSource.sourcePage===tool.url?outboundRel(tool):'noopener nofollow'}">Source</a></p>`:'';
-  const body=`<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/category/${tool.category}">${e(CATEGORY_NAMES[tool.category])}</a> / ${e(tool.name)}</nav><section class="product-hero" data-slug="${tool.slug}"><div><p class="eyebrow">${tool.origin==='submitted'?'A maker’s wish':'A project gathered under this sky'}</p><h1>${e(tool.name)}</h1><p class="lede">${e(tool.summary)}</p><div class="hero-cta"><a class="btn btn-primary" href="${e(tool.url)}" rel="${outboundRel(tool)}" target="_blank" data-outbound>Visit official site ↗</a><button type="button" class="btn btn-quiet" data-bookmark aria-pressed="false">Save project</button><button type="button" class="btn btn-quiet" data-follow aria-pressed="false">Follow updates</button><button class="btn btn-quiet" type="button" data-compare="${tool.slug}" aria-pressed="false">Compare</button><button class="btn btn-quiet" type="button" data-share="${tool.slug}">Copy listing link</button></div><p class="section-intro">${linkPolicyMessage(tool)} ${tool.lastVerifiedAt?`Last checked ${e(tool.lastVerifiedAt.slice(0,10))}.`:'No successful check recorded.'}</p><p class="product-feedback" data-project-status role="status" aria-live="polite"></p></div><div class="product-cover">${preview(tool,true)}${coverCaption}</div></section><dl class="product-facts"><div><dt>Category</dt><dd><a href="/category/${tool.category}">${e(CATEGORY_NAMES[tool.category])}</a></dd></div><div><dt>Pricing</dt><dd>${e(PRICING_LABELS[tool.pricing])}</dd></div><div><dt>Published</dt><dd>${e(tool.publishedAt?.slice(0,10) ?? tool.firstSeenAt)}</dd></div><div><dt>Status</dt><dd>${e(tool.status)}</dd></div></dl><div class="product-story"><section><h2>About the project</h2>${description}<div class="tag-list">${tool.tags.map(tag=>`<span class="pill">${e(tag)}</span>`).join('')}</div></section><aside><h2>Sources</h2><ul>${tool.sources.map(s=>`<li><a href="${e(s.url)}" target="_blank" rel="${s.url===tool.url?outboundRel(tool):'noopener nofollow'}">${e(s.title ?? s.type)}</a><br><small>${s.observedAt?`Observed ${e(s.observedAt)}`:'Observation date not recorded'}</small></li>`).join('')}</ul></aside></div>${tool.wish?.blessingApproved?`<section class="blessing-section"><p class="eyebrow">A blessing for the next chapter</p><h2>${e(tool.wish.blessingShort)}</h2><blockquote>${e(tool.wish.blessingLong)}</blockquote>${tool.wish.makerWish?`<p><strong>The maker’s wish:</strong> ${e(tool.wish.makerWish)}</p>`:''}<a class="btn btn-quiet" href="${image}" download="${tool.slug}-blessing.png">Download blessing card</a><a class="btn btn-quiet" href="/tool/${tool.slug}/card.svg?v=${version}" download>Download SVG</a><p class="section-intro">Card and blessing version ${e(tool.contentVersion ?? 'original')}.</p></section>`:''}<section class="section"><h2>Help this listing stay accurate</h2><details><summary>Request a correction</summary><form data-correction="${tool.slug}"><label>What should change?<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea></label><button class="btn btn-primary" type="submit">Send correction request</button><p role="status" aria-live="polite"></p></form></details></section><section class="section"><h2>More projects to explore</h2><div class="grid grid-cards">${related.map(productCard).join('')}</div></section>`;
+  const coverCaption=submittedScreenshot?'<p class="product-cover-source">Submitted product screenshot</p>':coverSource?`<p class="product-cover-source">${e(productCoverLabel(coverSource))} · <a href="${e(coverSource.sourcePage)}" target="_blank"${coverSource.sourcePage===tool.url?' data-outbound data-placement="source"':''} rel="${coverSource.sourcePage===tool.url?outboundRel(tool):'noopener nofollow'}">Source</a></p>`:'';
+  const body=`<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/category/${tool.category}">${e(CATEGORY_NAMES[tool.category])}</a> / ${e(tool.name)}</nav>
+    <section class="product-hero" data-slug="${tool.slug}">
+      <div><p class="eyebrow">${e(CATEGORY_NAMES[tool.category])} · ${e(PRICING_LABELS[tool.pricing])}</p>
+        <h1>${e(tool.name)}</h1>
+        <p class="lede">${e(tool.summary)}</p>
+        <div class="hero-cta">
+          ${visit(tool,'detail')}
+          <button type="button" class="btn btn-quiet" data-bookmark aria-pressed="false">Save project</button>
+          <button type="button" class="btn btn-quiet" data-follow aria-pressed="false">Follow updates</button>
+          <button class="btn btn-quiet" type="button" data-compare="${tool.slug}" aria-pressed="false">Compare</button>
+          <button class="btn btn-quiet" type="button" data-share="${tool.slug}">Copy listing link</button>
+        </div><p class="section-intro">${linkPolicyMessage(tool)} ${tool.lastVerifiedAt?`Last checked ${e(tool.lastVerifiedAt.slice(0,10))}.`:'No successful check recorded.'}</p>
+        <p class="product-feedback" data-project-status role="status" aria-live="polite"></p>
+      </div><div class="product-cover">${preview(tool,true)}${coverCaption}</div>
+    </section>
+    ${collectionLinks(groups,slug)}
+    <dl class="product-facts">
+      <div><dt>Category</dt><dd><a href="/category/${tool.category}">${e(CATEGORY_NAMES[tool.category])}</a></dd></div>
+      <div><dt>Pricing</dt><dd>${e(PRICING_LABELS[tool.pricing])}</dd></div>
+      <div><dt>Published</dt><dd>${e(tool.publishedAt?.slice(0,10) ?? tool.firstSeenAt)}</dd></div>
+      <div><dt>Status</dt><dd>${e(tool.status)}</dd></div>
+    </dl>
+    <div class="product-story">
+      <section><p class="eyebrow">${tool.origin==='submitted'?'Maker submission':'Editorial listing'}</p><h2>About the project</h2>${description}<div class="tag-list">${tool.tags.map(tag=>`<span class="pill">${e(tag)}</span>`).join('')}</div>
+      </section>
+      <aside><h2>Sources</h2><ul>${tool.sources.map(s=>`<li><a href="${e(s.url)}" target="_blank"${s.url===tool.url?' data-outbound data-placement="source"':''} rel="${s.url===tool.url?outboundRel(tool):'noopener nofollow'}">${e(s.title ?? s.type)}</a><br><small>${s.observedAt?`Observed ${e(s.observedAt)}`:'Observation date not recorded'}</small></li>`).join('')}</ul></aside></div>
+    ${tool.wish?.blessingApproved?`
+      <section class="blessing-section"><p class="eyebrow">A blessing for the next chapter</p><h2>${e(tool.wish.blessingShort)}</h2>
+        <blockquote>${e(tool.wish.blessingLong)}</blockquote>
+        ${tool.wish.makerWish?`<p><strong>The maker’s wish:</strong> ${e(tool.wish.makerWish)}</p>`:''}
+        <a class="btn btn-quiet" href="${image}" download="${tool.slug}-blessing.png">Download blessing card</a>
+        <a class="btn btn-quiet" href="/tool/${tool.slug}/card.svg?v=${version}" download>Download SVG</a><p class="section-intro">Card and blessing version ${e(tool.contentVersion ?? 'original')}.</p>
+    </section>`:''}
+    <section class="section"><h2>Help this listing stay accurate</h2>
+      <details><summary>Request a correction</summary>
+        <form data-correction="${tool.slug}">
+          <label>What should change?<textarea name="message" required minlength="10" maxlength="2000" rows="4"></textarea></label>
+          <button class="btn btn-primary" type="submit">Send correction request</button>
+          <p role="status" aria-live="polite"></p>
+        </form>
+      </details>
+    </section>
+    <section class="section"><h2>More projects to explore</h2>
+      <div class="grid grid-cards">${related.map(t=>productCard(t,'related')).join('')}</div>
+    </section>`;
   return html(publicDocument({title:`${tool.name} — WishMeteor`,description:tool.summary,path:`/tool/${tool.slug}`,image,jsonLd:[softwareApplication(tool,`/tool/${tool.slug}`,image),{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:'https://wishmeteor.net'},{'@type':'ListItem',position:2,name:CATEGORY_NAMES[tool.category],item:`https://wishmeteor.net/category/${tool.category}`},{'@type':'ListItem',position:3,name:tool.name}]}]},body,env.GA_MEASUREMENT_ID));
 }
 async function comparison(request:Request,env:Env,repo:CatalogRepository):Promise<Response> {
-  const raw=(new URL(request.url).searchParams.get('slugs') ?? '').split(',').filter(Boolean);
+  const query=new URL(request.url).searchParams,raw=(query.get('slugs') ?? '').split(',').filter(Boolean);
   if(raw.length>3||raw.some(s=>!SLUG_RE.test(s)))throw new HttpError('compare-up-to-three');
-  const tools=await repo.bySlugs(raw),rows:[string,(t:Tool)=>string][]=[['Category',t=>e(CATEGORY_NAMES[t.category])],['Pricing',t=>e(PRICING_LABELS[t.pricing])],['Status',t=>e(t.status)],['What it does',t=>e(t.summary)],['Published',t=>e(t.publishedAt?.slice(0,10))],['Last link check',t=>e(t.lastVerifiedAt?.slice(0,10) ?? 'No successful check')],['Evidence',t=>t.sources.map(s=>`${e(s.type)} · ${e(s.observedAt ?? 'undated')}`).join('<br>')]];
-  return html(publicDocument({title:'Compare projects — WishMeteor',description:'Compare published projects by pricing, purpose and dated source evidence.',path:'/compare',noindex:true},`<section class="section"><p class="eyebrow">Side by side</p><h1>Compare projects</h1><p class="lede">Choose up to three projects from the directory. Pricing labels describe the listing; check each official site for current terms.</p>${tools.length?`<div class="table-scroll"><table class="comparison-table"><thead><tr><th scope="col">Listing</th>${tools.map(t=>`<th scope="col"><a href="/tool/${t.slug}">${e(t.name)}</a></th>`).join('')}</tr></thead><tbody>${rows.map(([label,value])=>`<tr><th scope="row">${label}</th>${tools.map(t=>`<td>${value(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p>Select projects using Compare in the directory.</p>'}<a href="/new">Return to the directory</a></section>`,env.GA_MEASUREMENT_ID));
+  const tools=await repo.bySlugs(raw);
+  const group=query.has('task')?(await collections(repo)).find(g=>g.slug===query.get('task')&&tools.every(t=>g.slugs.includes(t.slug))):undefined;
+  const rows:[string,(t:Tool)=>string][]=[
+    ['Pricing',t=>e(PRICING_LABELS[t.pricing])],
+    ['What it does',t=>e(t.summary)],
+    ['Category',t=>e(CATEGORY_NAMES[t.category])],
+    ['Status',t=>e(t.status)],
+    ['Published',t=>e(t.publishedAt?.slice(0,10) ?? t.firstSeenAt)],
+    ['Last link check',t=>e(t.lastVerifiedAt?.slice(0,10) ?? 'No successful check recorded')],
+    ['Sources',t=>t.sources.map(s=>`${e(s.type)} · ${e(s.observedAt ?? 'undated')}`).join('<br>')],
+  ];
+  if(group?.guide)rows.splice(1,0,['When to use it',t=>e(group.guide?.picks[t.slug])]);
+  const body=`<section class="compare-page"><p class="eyebrow">${e(group?.title ?? 'Side by side')}</p><h1>Compare tools</h1>
+    <p class="lede">Compare up to three listings. Check each official site for current prices and limits.</p>
+    ${tools.length?`<div class="compare-grid" style="--tools:${tools.length};--rows:${rows.length+1}">
+      ${tools.map(t=>`<article class="compare-tool" data-slug="${t.slug}">
+        <header><h2><a href="/tool/${t.slug}">${e(t.name)}</a></h2>${visit(t,'compare',group?.slug)}</header>
+        ${rows.map(([label,value])=>`<div><h3>${label}</h3><p>${value(t)}</p></div>`).join('')}
+      </article>`).join('')}
+    </div>`:'<p>Use Compare on a tool card to add it here.</p>'}
+    ${tools.length<new Set(raw).size?'<p>Some tools are no longer available.</p>':''}
+    <p>${group?`<a href="/collections/${group.slug}">← Back to collection</a> · `:''}<a href="/new">Browse all tools</a></p>
+  </section>`;
+  return html(publicDocument({title:'Compare AI tools — WishMeteor',description:'Compare published tools by pricing, purpose and dated source evidence.',path:'/compare',noindex:true,privatePage:false},body,env.GA_MEASUREMENT_ID));
 }
 async function updates(request:Request,env:Env,repo:CatalogRepository):Promise<Response> {
   const week=new URL(request.url).searchParams.get('week') ?? '';
@@ -89,6 +278,8 @@ async function sitemap(request:Request,repo:CatalogRepository):Promise<Response>
     const groups=await repo.sitemapGroups(),total=groups.reduce((n,g)=>n+g.count,0);
     const latest=groups.map(g=>sitemapDate(g.updated_at)).filter((d):d is string=>!!d).sort().at(-1);
     const items:{path:string;lastmod?:string}[]=SITEMAP_PAGES.map(path=>({path,...(['/', '/new'].includes(path)&&latest?{lastmod:latest}:{})}));
+    items.push({path:'/collections'});
+    for(const group of await collections(repo))items.push({path:'/collections/'+group.slug});
     for(let page=2;page<=Math.ceil(total/12);page++)items.push({path:'/new/'+page,lastmod:latest});
     for(const group of groups)for(let page=1;page<=Math.ceil(group.count/12);page++)items.push({path:'/category/'+group.category+(page>1?'/'+page:''),lastmod:sitemapDate(group.updated_at)??undefined});
     return xml(urlset(site,items));
@@ -108,11 +299,20 @@ async function rss(repo:CatalogRepository):Promise<Response> {
 }
 export async function handlePublic(request:Request,env:Env):Promise<Response|null> {
   const path=new URL(request.url).pathname.replace(/\/$/,'') || '/',repo=new CatalogRepository(env.DB);
-  if(path==='/api/content') {const url=new URL(request.url),filters=filtersFrom(url),page=await repo.list(filters);const base=new URL(url);base.pathname=filters.category&&filters.category!=='all'?'/category/'+filters.category:'/new';base.searchParams.delete('view');const pageUrl=directoryPageUrl(base,page.page),relative=pageUrl.pathname+pageUrl.search,title=filters.category&&filters.category!=='all'?`${CATEGORY_NAMES[filters.category]} projects`:'A project worth a little starlight';return json({...page,categories:await repo.categories(),...(url.searchParams.get('view')==='cards'?{cards:page.tools.map(productCard).join(''),pagination:pageLinks(pageUrl,page),pageUrl:relative,itemList:itemList(page.tools,relative,title)}:{})});}
+  if(path==='/api/content') {
+    const url=new URL(request.url),filters=filtersFrom(url),page=await repo.list(filters);
+    const base=new URL(url);base.pathname='/new';base.searchParams.delete('view');
+    const pageUrl=directoryPageUrl(base,page.page),relative=pageUrl.pathname+pageUrl.search;
+    const {heading,pageTitle}=directoryTitle(filters,page.page);
+    return json({...page,categories:await repo.categories(),...(url.searchParams.get('view')==='cards'?{
+      heading,pageTitle,cards:page.tools.map(tool=>productCard(tool)).join(''),pagination:pageLinks(pageUrl,page),
+      pageUrl:relative,itemList:itemList(page.tools,relative,heading),
+    }:{})});
+  }
   if(path==='/'||/^\/(tools|new)(\/\d+)?$/.test(path)||/^\/category\/[a-z0-9-]+(\/\d+)?$/.test(path))return directory(request,env,repo);
   const tool=/^\/tool\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);if(tool)return detail(env,repo,tool[1]);
   if(path==='/compare')return comparison(request,env,repo);
-  if(path==='/collections'||path.startsWith('/collections/'))return new Response(null,{status:301,headers:{location:'/new'}});
+  if(path==='/collections'||path.startsWith('/collections/'))return collectionPage(env,repo,path);
   if(path==='/updates')return updates(request,env,repo);
   if(path==='/rss.xml')return rss(repo);
   if(path==='/sitemap.xml'||path==='/sitemap-pages.xml'||/^\/sitemap-tools(?:-\d+)?\.xml$/.test(path))return sitemap(request,repo);

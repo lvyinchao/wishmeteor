@@ -3,6 +3,7 @@ import { SCREENSHOT_MAX,validateScreenshot,screenshotPath } from './screenshots.
 import { cardStatement,eventStatement } from './publication.ts';
 import { canonicalProductUrl,CATEGORY_NAMES,validateTool,blessingErrors } from '../src/lib/tool-schema.ts';
 import { escapeHtml } from '../src/lib/html.ts';
+import { descriptionSummary } from '../src/lib/product-summary.ts';
 import { CatalogRepository } from './catalog.ts';
 import { type Account,getSessionAccount } from './auth.ts';
 import { getApiCredentialAccount,submissionAccount } from './api-credentials.ts';
@@ -110,7 +111,7 @@ async function publishAutomatic(request:Request,env:Env,submission:SubmissionInp
   const slug=base+'-'+crypto.randomUUID().slice(0,8);
   const day=now.slice(0,10),operation=crypto.randomUUID();
   const {value,errors}=validateTool({name:submission.name,url:target.url,category:submission.category,
-    summary:submission.notes.replace(/\s+/g,' ').slice(0,160),description:submission.notes,tags:[submission.category],pricing:'unknown',status:'active',origin:'submitted',approved:true,
+    summary:descriptionSummary(submission.notes),description:submission.notes,tags:[submission.category],pricing:'unknown',status:'active',origin:'submitted',approved:true,
     coverImage:screenshotPath(screenshotKey),linkPolicy:'dofollow',sources:metadata?.sources.map(url=>({type:'submitter',url,observedAt:day})) ?? [{type:'submitter',url:target.url,observedAt:day}],firstSeenAt:day,
     wish:{submittedAt:day,makerWish:submission.makeAWish,blessingApproved:true,blessingShort:'May your next chapter shine.',
       blessingLong:`May ${submission.name} find the people who need it. May thoughtful feedback, patient collaborators, and each small improvement help your idea grow. We wish you clarity for the next step and a welcoming community as you bring this project into the world.`}},slug);

@@ -3,6 +3,7 @@ approved: true
 title: "Launch Weekly: Five products built around usable files"
 description: "Five editorial picks from 47 new WishMeteor listings, spanning Roblox animation, document conversion, audiobooks, notation and Minecraft build plans."
 pubDate: 2026-11-23
+updatedDate: 2026-12-26
 category: "Launch Weekly"
 tags: [launch-weekly, product-reviews, creative-workflows, file-formats]
 toolRefs: [mocapgen, pdf-to-md, fullcastbook, sheet-music-to-midi, pixvael-minecraft-map-art-generator]
@@ -98,6 +99,9 @@ PDF to MD and [VocalRemoverApp](/tool/vocalremoverapp) describe free local modes
 
 ## Every product added this week
 
+<details>
+<summary>Browse all 47 listings in publication order</summary>
+
 Listed in publication order. Dates use Beijing time; category labels reflect the current public catalog.
 
 | Date | Product | Category |
@@ -149,6 +153,8 @@ Listed in publication order. Dates use Beijing time; category labels reflect the
 | 11-22 | [FreeAI Go](/tool/freeai-go) | Education & Learning |
 | 11-22 | [Sheet Music to MIDI](/tool/sheet-music-to-midi) | Voice & Music |
 | 11-22 | [GoodbyeGTA](/tool/goodbyegta) | Image & Video |
+
+</details>
 
 ## Scope and method
 

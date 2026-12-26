@@ -3,6 +3,7 @@ approved: true
 title: "Launch Weekly: From generated outputs to usable work"
 description: "Five editorial picks from 70 listings added November 23–29: agent browsers, Roblox projects, image batches, subtitles and 3D assets, ranked by practical potential."
 pubDate: 2026-11-30
+updatedDate: 2026-12-26
 category: "Launch Weekly"
 tags: [launch-weekly, product-reviews, workflow-tools, creator-tools]
 toolRefs: [easi-run, levelshaper, bulkimg-flow, geeklink, trellis2-com, jarvis-rescue-lab, ai-room-design-online]
@@ -121,6 +122,9 @@ Both columns cover complete Monday-to-Monday weeks in Asia/Shanghai. Counts are 
 
 ## Every listing added during the week
 
+<details>
+<summary>Browse all 70 listings in publication order</summary>
+
 Publication order, using Beijing dates. Domain-qualified names distinguish particular services; the list should not be read as 70 separate model developers or independently verified businesses. Beta entries remain marked as such.
 
 | Date | Listing | Focus | Status |
@@ -195,6 +199,8 @@ Publication order, using Beijing dates. Domain-qualified names distinguish parti
 | 11-29 | [TRELLIS 2 (trellis2.com)](/tool/trellis2-com) | Explore image-to-3D workflows with a public sample GLB, browser previews and paid managed generation options. | Public listing |
 | 11-29 | [JARVIS Rescue Lab](/tool/jarvis-rescue-lab) | Record a scoped agent or MCP task, its evidence, cost and human intervention in a private browser scorecard. | Public listing |
 | 11-29 | [AI Room Design (roomdesign-ai.online)](/tool/ai-room-design-online) | Explore room restyling and virtual staging from your own photo, then compare concept images against the original space. | Public listing |
+
+</details>
 
 ## Scope and method
 
