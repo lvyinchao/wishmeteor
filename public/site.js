@@ -156,6 +156,7 @@ if (catalog && form) {
    if (data.heading) title.textContent = data.heading;
    if (counter) counter.textContent = String(filterCount(p) || '');
    if (push && location.pathname + location.search !== data.pageUrl) {
+    window.dispatchEvent(new Event('wishmeteor:catalog-navigation'));
     history.pushState(null, '', data.pageUrl);
     track('discovery_view');
     trackSearch(p, data.total, track);

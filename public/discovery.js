@@ -8,6 +8,8 @@ const campaigns = {
 const testKey = 'wishmeteor:exclude-analytics';
 const pendingKey = 'wishmeteor:submission-pending';
 const recommendationVersion = 'directory_v2';
+const productionOrigins = new Set(['https://wishmeteor.net', 'https://www.wishmeteor.net']);
+const privatePath = /^\/(?:admin|account|oauth|api)(?:\/|$)/;
 
 export function publicSlug(value) {
   return typeof value === 'string' && value.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : '';
@@ -60,17 +62,58 @@ export function excludeAnalytics(win, script) {
     excluded ||= win.sessionStorage.getItem(testKey) === '1';
   } catch { /* Ignore blocked storage. The explicit flag still works for this page. */ }
   return excluded || win.navigator.webdriver || script?.dataset.private === 'true' ||
-    !['https://wishmeteor.net', 'https://www.wishmeteor.net'].includes(url.origin) ||
-    /^\/(?:admin|account|oauth|api)(?:\/|$)/.test(url.pathname) ||
+    !productionOrigins.has(url.origin) || privatePath.test(url.pathname) ||
     ['reset', 'token', 'oauth_request', 'credential', 'code'].some(k => url.searchParams.has(k));
+}
+
+// PVUV reads location.href and document.referrer directly, outside GA's config.
+function publicAnalyticsUrl(url) {
+  if (url.username || url.password || url.hash) return false;
+  if (!productionOrigins.has(url.origin)) {
+    return ['http:', 'https:'].includes(url.protocol) && url.pathname === '/' && !url.search;
+  }
+  if (privatePath.test(url.pathname)) return false;
+  const fields = campaignFields(url.searchParams);
+  for (const [name, value] of url.searchParams) {
+    if (name === 'wm_test' && value === '0') continue;
+    if (name === 'utm_source' && value === fields.campaign_source) continue;
+    if (name === 'utm_medium' && value === fields.campaign_medium) continue;
+    if (name === 'utm_campaign' && value === fields.campaign_name) continue;
+    return false;
+  }
+  return true;
+}
+
+function startPvuv(win, doc, url) {
+  const template = doc.getElementById('pvuv-tag');
+  const source = template?.content?.firstElementChild;
+  if (!source || !publicAnalyticsUrl(url)) return;
+  if (doc.referrer) {
+    try {
+      if (!publicAnalyticsUrl(new URL(doc.referrer))) return;
+    } catch { return; }
+  }
+  // A slow download can finish after a search changed the URL. Without a site
+  // ID the pending script exits before reading the new address.
+  const tag = doc.importNode(source, true);
+  const pending = new AbortController();
+  const cancel = () => tag.removeAttribute('data-site');
+  for (const event of ['wishmeteor:catalog-navigation', 'popstate', 'hashchange']) {
+    win.addEventListener(event, cancel, {signal:pending.signal});
+  }
+  tag.onload = tag.onerror = () => pending.abort();
+  template.replaceWith(tag);
 }
 
 export function startAnalytics(win, doc) {
   const script = doc.querySelector('script[src="/site.js"]');
-  const id = script?.dataset.measurementId;
-  if (excludeAnalytics(win, script) || !/^G-[A-Z0-9]+$/.test(id ?? '')) return () => {};
+  if (excludeAnalytics(win, script) || !script) return () => {};
+  const url = new URL(win.location.href);
+  startPvuv(win, doc, url);
+  const id = script.dataset.measurementId;
+  if (!/^G-[A-Z0-9]+$/.test(id ?? '')) return () => {};
 
-  const config = analyticsConfig(new URL(win.location.href), doc.referrer);
+  const config = analyticsConfig(url, doc.referrer);
   win.dataLayer ??= [];
   win.gtag = function () { win.dataLayer.push(arguments); };
   win.gtag('consent', 'default', {analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});

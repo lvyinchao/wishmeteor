@@ -44,9 +44,21 @@ const description = `How ${SITE.name} handles browsing activity, saved projects,
       Search events report a range for the number of results and the number of filters selected. We leave the search text out.
     </p>
     <p>
-      We send page paths without query strings, the referring site and recognized campaign labels in our analytics configuration.
-      We do not send account fields, form contents, wishes or project prompts to Google Analytics. Account, password reset and
-      administration pages do not load our analytics tag. Our tag requests IP anonymization and disables advertising signals.
+      Our Google Analytics configuration sends page paths without query strings, the referring site and recognized campaign labels.
+      We do not send account fields, form contents, wishes or project prompts to Google Analytics.
+      The Google tag requests IP anonymization and disables advertising signals.
+    </p>
+    <p>
+      We also use PVUV in cookieless mode to count public page visits and understand how people use the site.
+      PVUV receives the page address and referrer, temporary identifiers, browser and device information, and activity such as
+      time on the page, scrolling, clicked labels, outbound links, form interactions and browser errors.
+      We skip PVUV when the page address or referrer includes search terms or unrecognized query parameters.
+      Changing filters or searching within a page does not start a new PVUV page view.
+    </p>
+    <p>
+      Account, password reset and administration pages do not load either analytics tag.
+      You can <a href="/?wm_test=1" rel="nofollow">pause analytics</a> until you close this tab or
+      <a href="/?wm_test=0" rel="nofollow">resume analytics</a>. If your browser blocks session storage, the pause applies only to the linked page.
       The site does not use advertising tags or cross-site ad tracking.
     </p>
 
@@ -66,7 +78,7 @@ const description = `How ${SITE.name} handles browsing activity, saved projects,
     <p>
       Pages are served through Cloudflare. Submissions, accounts and sessions are stored in Cloudflare D1, and verification
       messages are sent through Cloudflare Email Service. Google sign-in uses a signed identity token that WishMeteor verifies.
-      When GA4 is configured, page activity is sent to Google Analytics. Processing location and retention follow each provider's
+      Public page activity is processed by Google Analytics and PVUV. Processing location and retention follow each provider's
       service settings and policies. The site is operated from the address on the <a href="/about">about page</a>.
     </p>
   </article>

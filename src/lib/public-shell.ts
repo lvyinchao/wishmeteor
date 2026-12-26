@@ -21,7 +21,9 @@ export function publicFooter():string {
   return `<footer class="site-footer"><div class="shell"><div><strong>WishMeteor</strong> — ${e(SITE.tagline)}<br><span>Discover AI tools and support the people who build them.</span></div><nav aria-label="Footer">${[['/new','Discover'],['/collections','Collections'],['/blog/launch-weekly','Launch Weekly'],['/news','News archive'],['/blog','Blog'],['/submit','Submit a tool'],['/dofollow-policy','Community agreement'],['/updates','Weekly changes'],['/about','Our story'],['/privacy','Privacy']].map(([href,label])=>`<a href="${href}">${label}</a>`).join('')}</nav><div>© ${new Date().getFullYear()} WishMeteor</div></div></footer>`;
 }
 export function publicScripts(measurementId='G-QV8KGLLDXR',privatePage=false):string {
-  return `<script type="module" src="/site.js"${privatePage?' data-private="true"':` data-measurement-id="${e(measurementId)}"`}></script>`;
+  // Keep the vendor script inert until the shared browser-side exclusions pass.
+  const pvuv = privatePage ? '' : '<template id="pvuv-tag"><script defer src="https://www.pvuv.ai/f.js" data-site="XrQzTmxC" data-api="https://in.pvuv.ai" data-ns="cmqzdel" data-spa="false" data-cookieless="always" data-sensors="off"></script></template>';
+  return pvuv + `<script type="module" src="/site.js"${privatePage?' data-private="true"':` data-measurement-id="${e(measurementId)}"`}></script>`;
 }
 export function publicDocument(p:PageHead,body:string,measurementId?:string):string {
   return `<!doctype html><html lang="en"><head>${publicHead(p)}</head><body><a class="skip-link" href="#main">Skip to content</a>${publicHeader(p.path)}<main id="main" class="shell">${body}</main>${publicFooter()}${publicScripts(measurementId,p.privatePage ?? p.noindex)}</body></html>`;

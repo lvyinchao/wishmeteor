@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { publicScripts } from '../src/lib/public-shell.ts';
 import {
   analyticsConfig, discoverySurface, excludeAnalytics, filterCount, observeSubmission,
   publicSlug, startAnalytics, submissionFeedback, trackLink, trackSearch,
@@ -13,18 +14,66 @@ function browser(path) {
     setItem(key, value) { values.set(key, value); },
     removeItem(key) { values.delete(key); },
   };
-  const win = { location:new URL(path, origin), navigator:{webdriver:false}, sessionStorage };
+  const win = Object.assign(new EventTarget(), { location:new URL(path, origin), navigator:{webdriver:false}, sessionStorage });
   const script = {dataset:{measurementId:'G-ISOLATED'}};
+  let template = {
+    content:{firstElementChild:{dataset:{site:'XrQzTmxC'}}},
+    replaceWith(tag) { tags.push(tag); template = null; },
+  };
   // Test doubles record the tag and arguments. No DOM, network or real analytics service.
   const doc = {
-    querySelector:() => script, referrer:'https://example.org/private?reset=secret#key',
+    querySelector:() => script, referrer:'https://example.org/',
+    getElementById:id => id === 'pvuv-tag' ? template : null,
+    importNode:node => ({...node, removeAttribute(name) { if (name === 'data-site') delete this.dataset.site; }}),
     createElement:() => ({dataset:{}}), head:{ append:tag => tags.push(tag) },
   };
   return {win, doc, tags, script};
 }
 
+test('PVUV is inert in public HTML, absent on private pages and activated once independently of GA', () => {
+  assert.match(publicScripts(), /<template id="pvuv-tag"><script defer src="https:\/\/www\.pvuv\.ai\/f\.js" data-site="XrQzTmxC" data-api="https:\/\/in\.pvuv\.ai" data-ns="cmqzdel" data-spa="false" data-cookieless="always" data-sensors="off"><\/script><\/template>/);
+  assert.doesNotMatch(publicScripts(undefined,true), /pvuv|XrQzTmxC/);
+  for (const path of ['/', 'https://www.wishmeteor.net/new', '/?wm_test=0', '/tool/example?utm_source=wishmeteor&utm_medium=share&utm_campaign=listing']) {
+    const {win,doc,script,tags} = browser(path);
+    delete script.dataset.measurementId;
+    startAnalytics(win,doc);
+    startAnalytics(win,doc);
+    assert.equal(tags.length, 1, path);
+    assert.equal(tags[0].dataset.site, 'XrQzTmxC');
+    assert.equal(win.dataLayer, undefined);
+  }
+});
+
+test('PVUV skips free-form URLs and unsafe referrers while GA still uses its sanitized config', () => {
+  for (const [path,referrer] of [
+    ['/new?q=private'], ['/compare?slugs=one,two'], ['/#private'], ['/?utm_source=x&utm_medium=share&utm_campaign=private'],
+    ['/?utm_source=x&utm_medium=share&utm_source=private'], ['/', origin + '/new?q=private'], ['/', origin + '/account'],
+    ['/', 'https://example.org/private'], ['/', 'https://example.org/?token=private'], ['/', 'invalid'],
+  ]) {
+    const {win,doc,tags} = browser(path);
+    doc.referrer = referrer ?? '';
+    startAnalytics(win,doc);
+    assert.deepEqual(tags.map(t=>t.dataset.wishmeteorGa), ['true'], path);
+  }
+});
+
+test('an address change cancels a pending PVUV initialization, leaving a loaded tag alone', () => {
+  for (const event of ['wishmeteor:catalog-navigation', 'popstate', 'hashchange']) {
+    for (const loaded of [false,true]) {
+      const {win,doc,tags} = browser('/');
+      startAnalytics(win,doc);
+      assert.equal(tags.length,2);
+      const tag = tags.find(t=>t.dataset.site);
+      if (loaded) tag.onload();
+      win.dispatchEvent(new Event(event));
+      assert.equal(tag.dataset.site,loaded ? 'XrQzTmxC' : undefined);
+    }
+  }
+});
+
 test('only allowlisted campaigns reach the queue, with native GA user and session identifiers untouched', () => {
   const {win,doc,tags} = browser('/new?q=secret%40example.org&utm_source=newsletter&utm_medium=email&utm_campaign=launch_weekly&utm_term=secret#key');
+  doc.referrer = 'https://example.org/private?reset=secret#key';
   const track = startAnalytics(win, doc);
   assert.equal(tags.length, 1);
   const config = win.dataLayer.find(args => args[0] === 'config')[2];
